@@ -17,3 +17,13 @@
 - RAM: 32 GB
 - GPU: NVIDIA GeForce RTX 5070 Ti Laptop GPU (12 GB), not used (CPU-only PyTorch)
 - OS: Windows 11, 64-bit
+
+## 2026-12-07 Environment check
+- Script: `scripts/check_env.py`
+- Command: `python scripts/check_env.py`
+- Settings: market from the mbt_gym example notebook, 1000 episodes per policy, seed 123
+- Random quotes: mean reward 0.64
+- Closed-form agent (Cartea and Jaimungal): mean reward 5.20
+- Both checks passed. The closed-form agent earns clearly more than random quotes, so the market works.
+- Time: 3.5 s on CPU
+- Note: gym 0.26.2 prints a warning that gym is no longer maintained. This is expected because mbt_gym needs this version.
