@@ -27,3 +27,13 @@
 - Both checks passed. The closed-form agent earns clearly more than random quotes, so the market works.
 - Time: 3.5 s on CPU
 - Note: gym 0.26.2 prints a warning that gym is no longer maintained. This is expected because mbt_gym needs this version.
+
+---
+
+## 2026-12-08 Add course starter files
+- Source: BIOE70077 starter repository, from the coursework Toolkit downloads
+- `LICENSE_NOTES.md` says I may use and modify the starter files, also in a public repository
+- Added unchanged: `src/run_experiment.py`, `scripts/run_all.py`, `scripts/make_figures.py`, `LICENSE_NOTES.md`
+- `README.md`: replaced with the starter README template. Will fill it in later.
+- Installed PyYAML 6.0.4 in `mbtgym`. The starter scripts need it to read the config files.
+- Added PyYAML to `requirements.txt`
