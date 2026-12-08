@@ -1,0 +1,141 @@
+{
+  "run_id": "reproduce-cj-single-seed410",
+  "name": "reproduce-cj",
+  "label": "Reproduction of the mbt_gym test 2",
+  "seeds": [
+    410
+  ],
+  "rollouts": "single",
+  "command": [
+    "scripts/reproduce_cj.py"
+  ],
+  "started": "2026-12-08T22:29:02+00:00",
+  "git_commit": "4b5b2391b38a94bc273d890e6eb01696fdb455dc (with uncommitted changes)",
+  "mbt_gym_commit": "1e1aa38ca35c4fa472777e3574f9c907f89bb5b0",
+  "versions": {
+    "python": "3.10.22",
+    "numpy": "1.23.5",
+    "scipy": "1.15.3",
+    "gym": "0.26.2",
+    "torch": "2.14.1+cpu"
+  },
+  "hardware": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 198 Stepping 2, GenuineIntel",
+    "cpu_count": 24
+  },
+  "settings": {
+    "n_episodes": 1000,
+    "max_inventory": 100,
+    "initial_inventory": 0,
+    "per_step_penalty": 0.01,
+    "terminal_penalty": 0.001,
+    "quantiles": [
+      0.1,
+      0.9
+    ],
+    "parameter_sets": [
+      {
+        "name": "base",
+        "label": "Base",
+        "initial_price": 100,
+        "terminal_time": 1.0,
+        "sigma": 2.0,
+        "n_steps": 1000,
+        "arrival_rate": 140,
+        "fill_exponent": 1.5,
+        "notebook_rollouts": 2
+      },
+      {
+        "name": "part1",
+        "label": "Part I",
+        "initial_price": 150,
+        "terminal_time": 1.0,
+        "sigma": 1.0,
+        "n_steps": 1000,
+        "arrival_rate": 100,
+        "fill_exponent": 1.0,
+        "notebook_rollouts": 2
+      },
+      {
+        "name": "part2",
+        "label": "Part II",
+        "initial_price": 50,
+        "terminal_time": 1.0,
+        "sigma": 1.5,
+        "n_steps": 2000,
+        "arrival_rate": 50,
+        "fill_exponent": 2.0,
+        "notebook_rollouts": 2
+      },
+      {
+        "name": "part3",
+        "label": "Part III",
+        "initial_price": 50,
+        "terminal_time": 2.0,
+        "sigma": 1.5,
+        "n_steps": 2000,
+        "arrival_rate": 50,
+        "fill_exponent": 2.0,
+        "notebook_rollouts": 1
+      }
+    ]
+  },
+  "status": "completed",
+  "results": [
+    {
+      "seed": 410,
+      "set": "Base",
+      "rollouts": 1,
+      "mean": 68.9659839882336,
+      "std": 11.658811115439573,
+      "true_value": 68.25583476190559,
+      "t_value": 1.9261732706424985,
+      "lower": -1.2823995700373971,
+      "upper": 1.2823995700373974,
+      "passed": false,
+      "seconds": 13.5
+    },
+    {
+      "seed": 410,
+      "set": "Part I",
+      "rollouts": 1,
+      "mean": 73.41388135515902,
+      "std": 9.40583498807144,
+      "true_value": 73.22586344029473,
+      "t_value": 0.6321234134351871,
+      "lower": -1.2823995700373971,
+      "upper": 1.2823995700373974,
+      "passed": true,
+      "seconds": 12.0
+    },
+    {
+      "seed": 410,
+      "set": "Part II",
+      "rollouts": 1,
+      "mean": 18.32151378291546,
+      "std": 5.681413034397545,
+      "true_value": 18.219290516366407,
+      "t_value": 0.5689752711171921,
+      "lower": -1.2823995700373971,
+      "upper": 1.2823995700373974,
+      "passed": true,
+      "seconds": 37.4
+    },
+    {
+      "seed": 410,
+      "set": "Part III",
+      "rollouts": 1,
+      "mean": 36.45658479662094,
+      "std": 8.903046333868934,
+      "true_value": 36.326074270227444,
+      "t_value": 0.4635610178292883,
+      "lower": -1.2823995700373971,
+      "upper": 1.2823995700373974,
+      "passed": true,
+      "seconds": 36.1
+    }
+  ],
+  "finished": "2026-12-08T22:30:43+00:00",
+  "wall_clock_seconds": 99.0
+}
