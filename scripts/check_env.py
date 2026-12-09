@@ -1,7 +1,7 @@
 # This script checks that my environment works. Run it before any training: python scripts/check_env.py
 #
 # It builds the market from the mbt_gym example notebook. Then it plays 1000 episodes with random quotes
-# and 1000 episodes with the closed-form agent of Cartea and Jaimungal, and compares their mean rewards.
+# and 1000 episodes with the Cartea and Jaimungal agent, and compares their mean rewards.
 # It also checks every step for wrong shapes, NaN values and wrong episode ends. It does not train anything.
 #
 # Code I took from mbt_gym: all the mbt_gym classes I import, and the market settings of the example notebook.
@@ -113,17 +113,17 @@ if __name__ == "__main__":
     rng = np.random.default_rng([SEED, 1])
     random_rewards = run_policy(env, lambda obs: random_quotes(obs, rng))
 
-    # Policy 2: the closed-form agent. It runs in a new market with the same seed, so both policies see the same market.
+    # Policy 2: the Cartea and Jaimungal agent. It runs in a new market with the same seed, so both policies see the same market.
     env = make_env()
     cj_agent = CarteaJaimungalMmAgent(env=env)
     cj_rewards = run_policy(env, cj_agent.get_action)
 
     print(f"{N_EPISODES} episodes per policy, seed {SEED}")
     print(f"random quotes:        mean reward {random_rewards.mean():.2f}")
-    print(f"closed-form agent:    mean reward {cj_rewards.mean():.2f}")
+    print(f"Cartea and Jaimungal agent:    mean reward {cj_rewards.mean():.2f}")
     print(f"Check passed: every step gave valid shapes and values, and every episode ended at step {N_STEPS}.")
     if cj_rewards.mean() > random_rewards.mean():
-        print("Check passed: the closed-form agent earns more than random quotes, as it should.")
+        print("Check passed: the Cartea and Jaimungal agent earns more than random quotes, as it should.")
     else:
-        print("Check failed: the closed-form agent should earn more than random quotes. Check the market settings.")
+        print("Check failed: the Cartea and Jaimungal agent should earn more than random quotes. Check the market settings.")
     print(f"time: {time.time() - start:.1f} s")

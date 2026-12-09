@@ -24,7 +24,7 @@
 - Settings: market from the mbt_gym example notebook, 1000 episodes per policy, seed 123
 - Random quotes: mean reward 0.64
 - Closed-form agent (Cartea and Jaimungal): mean reward 5.20
-- Both checks passed. The closed-form agent earns clearly more than random quotes, so the market works.
+- Both checks passed. The Cartea and Jaimungal agent earns clearly more than random quotes, so the market works.
 - Time: 3.5 s on CPU
 - Note: gym 0.26.2 prints a warning that gym is no longer maintained. This is expected because mbt_gym needs this version.
 
@@ -37,3 +37,24 @@
 - `README.md`: replaced with the starter README template. Will fill it in later.
 - Installed PyYAML 6.0.4 in `mbtgym`. The starter scripts need it to read the config files.
 - Added PyYAML to `requirements.txt`
+
+## 2026-12-08 Reproduce the Cartea and Jaimungal value check
+- Source: mbt_gym notebook `Test_2_-_replicate_CJP_2015_-_closed-form_solution_for_value_function.ipynb`, commit `1e1aa38`
+- Script: `scripts/reproduce_cj.py`, commit `4b5b239`. It follows the notebook.
+- Test: the agent plays 1000 episodes for each of the four parameter sets in the notebook. A t-test compares the mean reward with the true value from `calculate_true_value_function`.
+- A set passes if T is between -1.2824 and 1.2824. The mbt_gym authors set this range in the notebook. So a correct simulation still fails about 1 time in 5.
+- Single seed 410: 3 of 4 passed. Base failed with T 1.926. Time 99.0 s.
+- Notebook mode, seed 410: 4 of 4 passed. Time 153.0 s.
+- Single, seeds 1 to 12: 37 of 48 passed. Mean T was close to 0 for every set, so I found no clear bias. Time 1500.5 s.
+- Seed 410 comes from the notebook. Seeds 1 to 12 were chosen before running them.
+- Raw results and all settings are in `results/raw/`, one folder per run.
+
+### Differences from the notebook
+- The notebook gives `max_inventory=100` to the agent. At commit `1e1aa38` this fails with "unexpected keyword argument 'max_inventory'". So the script leaves this argument out.
+- I checked the agent code. The agent reads `env.max_inventory`, and the notebook already sets it to 100 in the market. So the value does not change.
+- The notebook plays one extra unused batch before the tested batch in Base, Part I and Part II. Single mode skips it. Notebook mode (`--notebook-rollouts`) keeps it.
+- The notebook does not save its outputs, so I compare with the true value instead.
+
+### Other
+- Renamed "closed-form agent" to "Cartea and Jaimungal agent" in `scripts/check_env.py` and in the 2026-12-07 entry, to match the class name `CarteaJaimungalMmAgent`.
+- Ran `python scripts/check_env.py` again. Same results: 0.64 and 5.20. Time 3.4 s.
