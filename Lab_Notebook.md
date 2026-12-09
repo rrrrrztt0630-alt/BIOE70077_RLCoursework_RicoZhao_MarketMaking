@@ -58,3 +58,23 @@
 ### Other
 - Renamed "closed-form agent" to "Cartea and Jaimungal agent" in `scripts/check_env.py` and in the 2026-12-07 entry, to match the class name `CarteaJaimungalMmAgent`.
 - Ran `python scripts/check_env.py` again. Same results: 0.64 and 5.20. Time 3.4 s.
+
+---
+
+## 2026-12-09 Plan
+- I wrote the first version of my plan in `Plan.md`.
+- I will keep the plan up to date there. Each time I change it, I will write one short line here.
+- I turned CPU Turbo Boost back on today. It was off for the earlier runs, so I will record the setting when I compare runtimes.
+
+## 2026-12-09 Check the notebook outputs
+- The authors' CJ notebook is `notebooks/Test_2_-_replicate_CJP_2015_-_closed-form_solution_for_value_function.ipynb` in mbt_gym.
+- This `.ipynb` file has no saved outputs.
+- The same folder also has an `.html` file with the same name. It is a saved copy of the notebook, and it shows the outputs of the authors' own run.
+- In the `.html` file, `Out[10]`, `Out[14]`, `Out[18]` and `Out[22]` give the mean and standard deviation for the four market settings.
+- My notebook mode results with seed 410 have the same four means: 68.2426, 72.9844, 18.2489 and 36.4566.
+- My standard deviations are a little larger. The authors use `np.std` with `ddof=0`. My script uses `ddof=1` for the t-test. When I change mine to `ddof=0`, they are the same as the authors'.
+- So the 2026-12-08 line "The notebook does not save its outputs" is not complete. I can also compare with the authors' own outputs.
+
+### Other
+- `scripts/reproduce_cj.py` prints "all four sets pass together only about 4 times in 10". This assumes the four tests are independent. They use the same seed, so they may not be independent. I will change this message the next time I edit the script.
+- The `metadata.json` files say "with uncommitted changes". The script did not change after commit `4b5b239`, so the results still match that commit. From now on I will commit the code before each run.
