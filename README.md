@@ -45,10 +45,10 @@ _The question your project answers, in one or two sentences, and your hypothesis
 
 ## Source paper and repository
 
-- Paper: _full citation_
-- Repository: _link_
-- Version you built from: _commit hash, tag or release_
-- Licence: _for example MIT_
+- Paper: J. Jerome, L. Sánchez-Betancourt, R. Savani and M. Herdegen, "Mbt-gym: Reinforcement learning for model-based limit order book trading," in Proc. 4th ACM International Conference on AI in Finance (ICAIF 2023), Brooklyn, NY, USA, 2023, pp. 619–627. doi: 10.1145/3604237.3626873
+- Repository: [mbt_gym](https://github.com/JJJerome/mbt_gym)
+- Version I built from: commit `1e1aa38ca35c4fa472777e3574f9c907f89bb5b0`
+- Licence: BSD 3-Clause License, by Joseph Jerome
 
 ## My contribution
 
