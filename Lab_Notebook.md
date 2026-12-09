@@ -78,3 +78,9 @@
 ### Other
 - `scripts/reproduce_cj.py` prints "all four sets pass together only about 4 times in 10". This assumes the four tests are independent. They use the same seed, so they may not be independent. I will change this message the next time I edit the script.
 - The `metadata.json` files say "with uncommitted changes". The script did not change after commit `4b5b239`, so the results still match that commit. From now on I will commit the code before each run.
+
+## 2026-12-09 PPO smoke test
+- I ran PPO in the `mbtgym` environment, with the market from `make_env()` in `scripts/check_env.py`. I wrapped it with `ReduceStateSizeWrapper`, as in the authors' PPO notebook, so PPO sees only inventory and time.
+- Settings: `n_steps=2`, `batch_size=250`, `n_epochs=1`, `total_timesteps=2000`, seed 123, CPU with 1 thread.
+- PPO collected 2,000 environment steps, 2 steps in each of the 1,000 episodes, and completed one update epoch with no errors.
+- I ran it as a one-line `python -c` command, so it is not saved in the repo. The next PPO runs will use a script.
