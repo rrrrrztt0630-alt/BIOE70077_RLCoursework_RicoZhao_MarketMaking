@@ -33,8 +33,8 @@ from pathlib import Path
 
 import numpy as np
 
-# I take the market and the play function from my scripts/check_env.py. It also adds mbt_gym to the Python path.
-from scripts.check_env import MBT_GYM_DIR, N_EPISODES, N_STEPS, make_env, run_policy
+# check_env.py is in the same folder as this script. It also adds mbt_gym to the Python path.
+from check_env import MBT_GYM_DIR, N_EPISODES, N_STEPS, make_env, run_policy
 
 import gym
 import stable_baselines3
