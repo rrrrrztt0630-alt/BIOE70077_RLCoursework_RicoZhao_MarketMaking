@@ -1,0 +1,137 @@
+{
+  "run_id": "ppo-pilot-seed123",
+  "name": "ppo-pilot",
+  "label": "Pilot of PPO against the Cartea and Jaimungal agent",
+  "command": [
+    "scripts/ppo_pilot.py"
+  ],
+  "started": "2026-12-09T22:27:06+00:00",
+  "git_commit": "d1003103e8499bc05efd51f6d2bcc9beae8e243d",
+  "mbt_gym_commit": "1e1aa38ca35c4fa472777e3574f9c907f89bb5b0",
+  "versions": {
+    "python": "3.10.22",
+    "numpy": "1.23.5",
+    "gym": "0.26.2",
+    "stable_baselines3": "1.6.2",
+    "torch": "2.14.1+cpu"
+  },
+  "hardware": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 198 Stepping 2, GenuineIntel",
+    "cpu_count": 24,
+    "torch_threads": 1
+  },
+  "status": "completed",
+  "settings": {
+    "n_episodes": 1000,
+    "n_rounds": 10,
+    "steps_per_round": 100000,
+    "train_seed": 123,
+    "eval_seed": 456,
+    "n_steps": 100,
+    "batch_size": 10000,
+    "n_epochs": 3,
+    "net_arch": [
+      {
+        "pi": [
+          256,
+          256
+        ],
+        "vf": [
+          256,
+          256
+        ]
+      }
+    ],
+    "gamma": 0.99,
+    "gae_lambda": 0.95,
+    "learning_rate": 0.0003,
+    "clip_range": 0.2,
+    "ent_coef": 0.0,
+    "vf_coef": 0.5,
+    "max_grad_norm": 0.5,
+    "device": "cpu"
+  },
+  "results": [
+    {
+      "round": 0,
+      "timesteps": 0,
+      "ppo_mean": -7.532790101392343,
+      "gap_to_cj": -12.579177096819421,
+      "train_seconds": 0.0
+    },
+    {
+      "round": 1,
+      "timesteps": 100000,
+      "ppo_mean": -5.838040238681729,
+      "gap_to_cj": -10.884427234108808,
+      "train_seconds": 5.6
+    },
+    {
+      "round": 2,
+      "timesteps": 200000,
+      "ppo_mean": -4.71659453246844,
+      "gap_to_cj": -9.76298152789552,
+      "train_seconds": 4.2
+    },
+    {
+      "round": 3,
+      "timesteps": 300000,
+      "ppo_mean": -3.4969729123566653,
+      "gap_to_cj": -8.543359907783744,
+      "train_seconds": 4.2
+    },
+    {
+      "round": 4,
+      "timesteps": 400000,
+      "ppo_mean": -2.3195818087754296,
+      "gap_to_cj": -7.365968804202508,
+      "train_seconds": 5.1
+    },
+    {
+      "round": 5,
+      "timesteps": 500000,
+      "ppo_mean": -1.1854236098665343,
+      "gap_to_cj": -6.231810605293613,
+      "train_seconds": 4.7
+    },
+    {
+      "round": 6,
+      "timesteps": 600000,
+      "ppo_mean": -0.23650980080420816,
+      "gap_to_cj": -5.282896796231287,
+      "train_seconds": 4.3
+    },
+    {
+      "round": 7,
+      "timesteps": 700000,
+      "ppo_mean": 0.5490676566181855,
+      "gap_to_cj": -4.497319338808893,
+      "train_seconds": 4.8
+    },
+    {
+      "round": 8,
+      "timesteps": 800000,
+      "ppo_mean": 1.367916089335217,
+      "gap_to_cj": -3.678470906091862,
+      "train_seconds": 4.7
+    },
+    {
+      "round": 9,
+      "timesteps": 900000,
+      "ppo_mean": 1.6836292564204605,
+      "gap_to_cj": -3.362757739006618,
+      "train_seconds": 4.5
+    },
+    {
+      "round": 10,
+      "timesteps": 1000000,
+      "ppo_mean": 2.2096909076142097,
+      "gap_to_cj": -2.836696087812869,
+      "train_seconds": 4.6
+    }
+  ],
+  "train_seconds": 46.8,
+  "finished": "2026-12-09T22:28:01+00:00",
+  "wall_clock_seconds": 55.3
+}

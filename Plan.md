@@ -27,6 +27,7 @@
 - Hardware: my laptop. Intel Core Ultra 9 275HX, 32 GB RAM, CPU only.
 - Training time:
 - Before the main runs: I will train PPO for a short run first. I want to check that it can update the policy, save and reload it, and finish a separate evaluation. I will time training and evaluation so I can estimate the cost of the whole experiment.
+- Pilot result: training PPO for 1,000,000 steps took 46.8 s on my laptop. So one run of 10,000,000 steps should take about 8 minutes, and 5 seeds about 40 minutes.
 - If training does not converge: I will first check that PPO sees the right observations, that the bid and ask actions are in the right order and range, and that the reward and episode endings look right. If I still cannot tell what is going wrong, I will try a simpler market to help find the problem and keep that run in the log.
 - If compute runs out: I will drop extra market settings or secondary experiments first. If I still need to shorten training, I will use the same reduced budget for the PPO conditions I compare and explain what that limits.
 - If results are unclear: Before the main experiment, I will decide how many more runs I can afford and when I would add them. If I add seeds, I will add them to both sides of the main comparison. If the results are still unclear after that, I will say which effect I could not establish and show how much the runs varied.

@@ -84,3 +84,21 @@
 - Settings: `n_steps=2`, `batch_size=250`, `n_epochs=1`, `total_timesteps=2000`, seed 123, CPU with 1 thread.
 - PPO collected 2,000 environment steps, 2 steps in each of the 1,000 episodes, and completed one update epoch with no errors.
 - I ran it as a one-line `python -c` command, so it is not saved in the repo. The next PPO runs will use a script.
+
+## 2026-12-09 PPO pilot
+- I wrote `scripts/ppo_pilot.py`. It trains PPO for 1,000,000 steps in 10 rounds of 100,000 steps, and evaluates it after each round.
+- The PPO settings follow the authors' PPO notebook: `n_steps=100`, `batch_size=10000`, `n_epochs=3` and `gamma=0.99`. The training seed is 123.
+- Each evaluation uses 1,000 episodes with seed 456. The Cartea and Jaimungal agent uses the same seed.
+- The Cartea and Jaimungal agent got a mean reward of 5.05.
+- PPO went from -7.53 before training to 2.21 after 1,000,000 steps. The gap to the Cartea and Jaimungal agent went from -12.58 to -2.84.
+- PPO improved after every round, but it was still below the Cartea and Jaimungal agent at the end.
+- Training time 46.8 s. Total time 55.3 s.
+- Raw results are in `results/raw/ppo-pilot-seed123/`.
+
+### Problems
+- `from scripts.check_env import ...` worked in a `python -c` command from the repo root. In the script it failed with "No module named 'scripts'".
+- Running `python scripts/ppo_pilot.py` puts the `scripts` folder on the Python path, not the repo root. So I changed the line to `from check_env import ...`.
+- My first full run was before I committed this fix, so its `metadata.json` said "with uncommitted changes". I committed the fix, deleted that folder and ran again. The numbers were the same.
+
+### Other
+- I added the pilot time to the Training time section in `Plan.md`.
