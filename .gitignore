@@ -221,3 +221,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Trained models (will be shared in a GitHub Release instead)
+*.zip

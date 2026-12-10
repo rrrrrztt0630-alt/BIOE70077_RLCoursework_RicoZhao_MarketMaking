@@ -8,7 +8,7 @@
 # I did not change any of them. I used mbt_gym at commit 1e1aa38 from github.com/JJJerome/mbt_gym.
 # It has a BSD 3-Clause licence.
 #
-# Code I wrote myself: random_quotes, run_policy, the checks and the printed output.
+# Code I wrote myself: random_quotes, run_policy, the checks, the seed ranges and the printed output.
 #
 # I fixed the random seed of the market and of the random quotes, so every run gives the same numbers.
 
@@ -48,6 +48,43 @@ TERMINAL_PENALTY = 0.001                             # penalty for inventory lef
 # My settings for this check
 N_EPISODES = 1000                                    # episodes run side by side for each policy
 SEED = 123                                           # random seed, so every run gives the same numbers
+
+# All seeds of my scripts are here, so the ranges can never overlap by accident.
+# A market with the seed s gives its random generators the seeds s, s + 1, s + 2 and s + 3.
+# This is the rule of TradingEnvironment.seed in mbt_gym. The first seed draws the start inventories.
+# The other three go to the mid price, the market order arrivals and the fills, in this order.
+TRAIN_SEEDS = [1000, 2000, 3000, 4000, 5000]  # training seeds of the main experiment
+DEV_SEED = 10_000_000  # development market, for the learning curves
+TEST_SEED_BASE = 30_000_000  # test market number i uses TEST_SEED_BASE + TEST_SEED_STEP * i
+TEST_SEED_STEP = 10_000
+N_TEST_MARKETS = 10
+PROBE_SEED = 40_000_000  # markets that only check the code
+
+
+def market_seeds(seed):
+    """Returns the seeds that a market with this seed gives to its random generators."""
+    return {
+        "initial_inventory": seed,
+        "midprice_model": seed + 1,
+        "arrival_model": seed + 2,
+        "fill_probability_model": seed + 3,
+    }
+
+
+def check_seed_ranges(extra_seeds=()):
+    """Stops if two markets would share a seed. It looks at every seed that the markets really use, not only the first."""
+    blocks = {f"train {seed}": seed for seed in sorted(set(TRAIN_SEEDS) | set(extra_seeds))}
+    blocks["dev"] = DEV_SEED
+    for i in range(N_TEST_MARKETS):
+        blocks[f"test {i}"] = TEST_SEED_BASE + TEST_SEED_STEP * i
+    blocks["probe"] = PROBE_SEED
+    used = {}
+    for block, seed in blocks.items():
+        for purpose, value in market_seeds(seed).items():
+            if value in used:
+                raise ValueError(f"The seed {value} is used twice: by {used[value]} and by {block} {purpose}.")
+            used[value] = f"{block} {purpose}"
+    return blocks
 
 
 def make_env():
