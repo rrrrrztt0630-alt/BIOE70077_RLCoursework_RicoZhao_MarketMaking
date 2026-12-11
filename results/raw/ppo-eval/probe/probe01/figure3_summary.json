@@ -1,0 +1,121 @@
+{
+  "tau": 0.1627761099761208,
+  "flat_cj_mae": 0.5635063237653826,
+  "gammas": {
+    "0.99": {
+      "direction_scores": [
+        6,
+        6,
+        6,
+        6,
+        0
+      ],
+      "direction_failures": [
+        "",
+        "",
+        "",
+        "",
+        "-3 bid;-3 ask;-2 bid;-2 ask;-1 bid;-1 ask;1 bid;1 ask;2 bid;2 ask;3 bid;3 ask"
+      ],
+      "models_with_6_of_6": 4,
+      "direction_reproduced": true,
+      "maes": [
+        0.05000000000000001,
+        0.020000000000000018,
+        0.029999999999999995,
+        0.10000000000000006,
+        0.5635063237653826
+      ],
+      "mae_mean": 0.15270126475307652,
+      "mae_sd": 0.23170616933825386,
+      "models_with_mae_at_most_tau": 4,
+      "magnitude_agrees": true,
+      "max_abs_error": 0.9907109320661378,
+      "max_abs_error_at": "3 ask",
+      "max_abs_error_model": "ppo_g0.99_seed5000"
+    },
+    "1": {
+      "direction_scores": [
+        6,
+        6,
+        6,
+        0,
+        5
+      ],
+      "direction_failures": [
+        "",
+        "",
+        "",
+        "-3 bid;-3 ask;-2 bid;-2 ask;-1 bid;-1 ask;1 bid;1 ask;2 bid;2 ask;3 bid;3 ask",
+        "-1 bid"
+      ],
+      "models_with_6_of_6": 3,
+      "direction_reproduced": false,
+      "maes": [
+        0.040000000000000036,
+        0.009999999999999978,
+        0.06000000000000005,
+        0.5635063237653826,
+        0.023985398182297533
+      ],
+      "mae_mean": 0.13949834438953604,
+      "mae_sd": 0.2377581417178135,
+      "models_with_mae_at_most_tau": 4,
+      "magnitude_agrees": true,
+      "max_abs_error": 0.9907109320661378,
+      "max_abs_error_at": "3 ask",
+      "max_abs_error_model": "ppo_g1_seed4000"
+    }
+  },
+  "main_rule_gamma": "0.99",
+  "fixture_derived": true,
+  "cj_reference": {
+    "time": 0.5,
+    "inventories": [
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3
+    ],
+    "cj_bid": [
+      0.17718685520994581,
+      0.49973999271095426,
+      0.832102212723909,
+      1.1678977872760745,
+      1.5002600072890497,
+      1.8228131447900469,
+      2.130500174923399
+    ],
+    "cj_ask": [
+      2.130500174923399,
+      1.8228131447900542,
+      1.5002600072890457,
+      1.167897787276091,
+      0.8321022127239255,
+      0.49973999271095026,
+      0.17718685520995314
+    ],
+    "reference": {
+      "-3": [
+        0.177187,
+        2.1305
+      ],
+      "0": [
+        1.167898,
+        1.167898
+      ],
+      "3": [
+        2.1305,
+        0.177187
+      ]
+    },
+    "tolerance": 1e-06,
+    "inside_bounds": true,
+    "tau": 0.1627761099761208,
+    "flat_cj_mae": 0.5635063237653826,
+    "tau_share_of_flat_cj_mae": 0.28886296943118794
+  }
+}

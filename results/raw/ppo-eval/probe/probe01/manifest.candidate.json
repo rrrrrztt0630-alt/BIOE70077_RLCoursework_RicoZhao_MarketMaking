@@ -1,0 +1,223 @@
+{
+  "input_fingerprint": "ee5399aee480cd1eaff67b9c7a65b5fb2f44f007fb7286ecca637359595348db",
+  "inputs": {
+    "files": {
+      "Plan.md": "0f26d2448dfa33f0ce4acfe5b3a1fd67b5dcf73f068213e3da1712043a613e96",
+      "scripts/check_env.py": "c8f8b71fa82f2e49f93eea1d2b67af311033fe07ba1b753139480f8d2dfd7374",
+      "scripts/ppo_train.py": "02dfc7e379704a1d996fd4b40b7eb28368d41f8139eb286963edcf2990b86a62",
+      "scripts/ppo_eval.py": "dc9b8cbda74db46398cb6c4093e71fbe54c11fd4ffc85c5446df044ef462a1d8"
+    },
+    "runs": {
+      "ppo-train-g0.99-seed1000": {
+        "gamma": 0.99,
+        "training_seed": 1000,
+        "model_final_parameters_sha256": "36cfa1509e2994b7c7879939a1ec549685d3553cd9db3b914d7c3c0335eda035",
+        "ckpt_0_parameters_sha256": "9ccdedd938a8ef00f44e9611c21ac6433b2a97ff24d46b4cdff509fca67d6a00",
+        "results/raw/ppo-train-g0.99-seed1000/model_final.zip": "f4c8d62b37a48c778380982372c8fc296466c160de5d20d70b2891dcf979030d",
+        "results/raw/ppo-train-g0.99-seed1000/ckpt_0.zip": "657b5cffd30799d216d90031b04ea51eccc0c0c12abe7b35f7b6d704283188f2",
+        "results/raw/ppo-train-g0.99-seed1000/dev_curve.csv": "101a548b1958f75ba0b0e0f2f5dca195cb4b8b7aeb933f3cae1dd22bc582b7a1",
+        "results/raw/ppo-train-g0.99-seed1000/dev_episodes.csv": "a2db41a4396c87a294cbd221d796feb7679ba7820b28e27f40f78f70d924bb0d",
+        "results/raw/ppo-train-g0.99-seed1000/config.json": "0ce02c3b8b798f77dea57d7b9a57e348a14d13dd0e23b85fcb0a361a04a5a5f8"
+      },
+      "ppo-train-g0.99-seed2000": {
+        "gamma": 0.99,
+        "training_seed": 2000,
+        "model_final_parameters_sha256": "59a270f0286cf3e997bc1ab70d69e7215c6531566470639d41358b628b6a7235",
+        "ckpt_0_parameters_sha256": "16eca7579ebac4d0a8b923c053f4b25b37706cf3971606e18c379ac2583cdc5e",
+        "results/raw/ppo-train-g0.99-seed2000/model_final.zip": "13d483724fcf093a5af39ede7b2eb0535d52ea502c966e1de13e9bef1e6e70e3",
+        "results/raw/ppo-train-g0.99-seed2000/ckpt_0.zip": "8b2560c07fa838e89cf8b8cc1653e340467d486b5359d3e87f8b1633280f02f7",
+        "results/raw/ppo-train-g0.99-seed2000/dev_curve.csv": "72bb4d529c99fcbaa269c8055cb72bb49ace3ee24f913a85602522ee260dd05b",
+        "results/raw/ppo-train-g0.99-seed2000/dev_episodes.csv": "b4d12f86a0ef10146bd0c6e135a18f4a8e9a976acb6f3f6f56f633bf3456ea60",
+        "results/raw/ppo-train-g0.99-seed2000/config.json": "b9fff78320e53aa8fa824208fe462e9a941fb53200bec75b7d9b805ccbadea83"
+      },
+      "ppo-train-g0.99-seed3000": {
+        "gamma": 0.99,
+        "training_seed": 3000,
+        "model_final_parameters_sha256": "55bd2380fa129d9accde0d34420d7cc8c8c287bd886cc7bfc0e63b6591ce5f19",
+        "ckpt_0_parameters_sha256": "7f12235bbd48647ac925ce6caaba956dc284294f89773c656539e105eb08ac6d",
+        "results/raw/ppo-train-g0.99-seed3000/model_final.zip": "716dea5e18fa7143531375077f11e5c3583a233df51573f56b07a908aec3354b",
+        "results/raw/ppo-train-g0.99-seed3000/ckpt_0.zip": "edd2ed04cc33aa481d3ca7fd13eba67cc868c8c2eb12403d51ce2805f549cbf5",
+        "results/raw/ppo-train-g0.99-seed3000/dev_curve.csv": "9a99b7544ed709c8d7d35ca1f42db987303e3967c26b0c08b5b819141d2cc0ac",
+        "results/raw/ppo-train-g0.99-seed3000/dev_episodes.csv": "9bfce41ade03fe821773f4bf862fd186d50904540e1abcb6842e0e622fefd3a3",
+        "results/raw/ppo-train-g0.99-seed3000/config.json": "657bedcfc46b794fd55de1c4024df5c6c1012512b710d2c1c97ff93dc1ac5018"
+      },
+      "ppo-train-g0.99-seed4000": {
+        "gamma": 0.99,
+        "training_seed": 4000,
+        "model_final_parameters_sha256": "40175383319ac49047ab9e03a1a41af59c104963dd426e037911c3f6bcf67dd6",
+        "ckpt_0_parameters_sha256": "5e6f696ec3dc7f84aa5bced3c8cdd74d995f5f20d207ba85d2f1fb6f2a87bead",
+        "results/raw/ppo-train-g0.99-seed4000/model_final.zip": "5da66bc84c67407b4ce6b58dbb8efc56c7d2be266ae67bb08d9c23caf27550f2",
+        "results/raw/ppo-train-g0.99-seed4000/ckpt_0.zip": "1564e5cded60bf086ba5c5552eb83dd25b7096a885f9e44676e469641904d813",
+        "results/raw/ppo-train-g0.99-seed4000/dev_curve.csv": "4a08d1f6ffd0d4f245ae4480983ef11e45f8ac23fda4ff6ca0a757090141d33d",
+        "results/raw/ppo-train-g0.99-seed4000/dev_episodes.csv": "edde38d470d4ff12ecd38d9aaf98c52c963d279dbe415ff9a397fe8b3fb44080",
+        "results/raw/ppo-train-g0.99-seed4000/config.json": "79e9d4dda5fc96aec260b3fa662769b40e20e510f8dadd46f8ec8b447875aade"
+      },
+      "ppo-train-g0.99-seed5000": {
+        "gamma": 0.99,
+        "training_seed": 5000,
+        "model_final_parameters_sha256": "138285d2fc3caf3e9fd9b833fce0cba74507021a40cf8d600cb8d3136f338ccd",
+        "ckpt_0_parameters_sha256": "47738dc8a92cb54f0d33e091df2c660dc77ea3a251e06814d27bb1a3a23ed748",
+        "results/raw/ppo-train-g0.99-seed5000/model_final.zip": "4ba8d061a3cf01dc7115965b25c516389ef22ca76920af10b440ef7b9f85e8c9",
+        "results/raw/ppo-train-g0.99-seed5000/ckpt_0.zip": "8266726700280f155347166e736730a4236ddde4ee83f8d686b091b63a5299c8",
+        "results/raw/ppo-train-g0.99-seed5000/dev_curve.csv": "0b3fd7cf2d77f4bd718add9ba8e6930c3d9f0d4f84f5237c5ffcccd45c18a57b",
+        "results/raw/ppo-train-g0.99-seed5000/dev_episodes.csv": "a8985c91b540860236519f8702fdac8d19aa842b0c85560adca4bfb79ad50f65",
+        "results/raw/ppo-train-g0.99-seed5000/config.json": "1f77380abe49d06034eb5e2509902f84fbc40bcde5607eac07a560f1b47466a8"
+      },
+      "ppo-train-g1-seed1000": {
+        "gamma": 1.0,
+        "training_seed": 1000,
+        "model_final_parameters_sha256": "d8a38754b9d732b66b5f2c39ec45841292562173a15e92b19d60b8a9631bc5c8",
+        "ckpt_0_parameters_sha256": "9ccdedd938a8ef00f44e9611c21ac6433b2a97ff24d46b4cdff509fca67d6a00",
+        "results/raw/ppo-train-g1-seed1000/model_final.zip": "a0965747bb5d7c12dd5b3654d7040d6cb5fd26480d8209e3694ef4e7f2113de5",
+        "results/raw/ppo-train-g1-seed1000/ckpt_0.zip": "75e0a567c1c9df968fb4ee9aca80e34dd3eecfbeeeeb3f2dfe66f02bf957bec7",
+        "results/raw/ppo-train-g1-seed1000/dev_curve.csv": "11ce729dcd7a2c2aec925a6eead47b18b646252fa1de06ede2cca920b3d78599",
+        "results/raw/ppo-train-g1-seed1000/dev_episodes.csv": "8501f3877a637ed0a8540b5ecab5dbb843797b6ac8401688f3a371757ef0e8fd",
+        "results/raw/ppo-train-g1-seed1000/config.json": "9041b715b1e46c6bc8f2cd8fd11421387866eb1f84e309c1906125da7bdccd29"
+      },
+      "ppo-train-g1-seed2000": {
+        "gamma": 1.0,
+        "training_seed": 2000,
+        "model_final_parameters_sha256": "db50afe325f86da0af66edab3a4324cd534b88f3d5d27e3c46fcac00fa8c2b18",
+        "ckpt_0_parameters_sha256": "16eca7579ebac4d0a8b923c053f4b25b37706cf3971606e18c379ac2583cdc5e",
+        "results/raw/ppo-train-g1-seed2000/model_final.zip": "62319e8015d8776f338c4b136fb350197f2d98ecf83ddc794b924927da7d58c7",
+        "results/raw/ppo-train-g1-seed2000/ckpt_0.zip": "eafc16d8ac388bd10ba20ebfef441f63df497f45d5202fa249b8708b1217e305",
+        "results/raw/ppo-train-g1-seed2000/dev_curve.csv": "43d032129d54c929f6364a60ab3f9d7a1d4f6edbfb4ada1dcf3e2cbb53ff9780",
+        "results/raw/ppo-train-g1-seed2000/dev_episodes.csv": "80d57f66d0aaf3012cad45bba796f96d209e11b1214d7dcce1fe95b0f38ad268",
+        "results/raw/ppo-train-g1-seed2000/config.json": "33f08f9b8bf342e4afee198244ac6b1c6f5fdab879663b14adf62affd20a796c"
+      },
+      "ppo-train-g1-seed3000": {
+        "gamma": 1.0,
+        "training_seed": 3000,
+        "model_final_parameters_sha256": "158509f8a710bbc0f934d9dd823c081d20649ee7b594d7b13c2b7f2dd04c0a35",
+        "ckpt_0_parameters_sha256": "7f12235bbd48647ac925ce6caaba956dc284294f89773c656539e105eb08ac6d",
+        "results/raw/ppo-train-g1-seed3000/model_final.zip": "1d978ae4b82e99c9e731fe93eaf1c99963fce1f05121a4c67b98997c9954871f",
+        "results/raw/ppo-train-g1-seed3000/ckpt_0.zip": "0280df538548378b085d3a3da4cffd1de567039d1340ecff13060bd62d0099de",
+        "results/raw/ppo-train-g1-seed3000/dev_curve.csv": "be44df55efe9a75e47f778f8239b0c78017733e16979305b956c7afe0b76abf3",
+        "results/raw/ppo-train-g1-seed3000/dev_episodes.csv": "a439444c28fa845fe059f35ff4e328a45d3d38084f9fa4584e27daaa064ad105",
+        "results/raw/ppo-train-g1-seed3000/config.json": "b4e3d2d4527a2a05a97245397380f028e1345648833a6efaba6aaba25d4aec9e"
+      },
+      "ppo-train-g1-seed4000": {
+        "gamma": 1.0,
+        "training_seed": 4000,
+        "model_final_parameters_sha256": "977eed9d7d9e13bdd3c3fada825df61de84fbbd64a7eab69b1cd475ea87d2dbc",
+        "ckpt_0_parameters_sha256": "5e6f696ec3dc7f84aa5bced3c8cdd74d995f5f20d207ba85d2f1fb6f2a87bead",
+        "results/raw/ppo-train-g1-seed4000/model_final.zip": "70b98065d75560bf74c0a78d7d06c68c906606d41b80ff5950ac7292925a37bf",
+        "results/raw/ppo-train-g1-seed4000/ckpt_0.zip": "d0c458a2ad045abd12f61333d5a6250a61a714d4ef3ebcf3af7ade75f5d80ede",
+        "results/raw/ppo-train-g1-seed4000/dev_curve.csv": "5bf5d96e0ef5762c344404387645641628382f0438e41b0965798311def856a0",
+        "results/raw/ppo-train-g1-seed4000/dev_episodes.csv": "fe8bd3b0e5c7ec898639a0f9abd552a4b39581899ac9a94250bd5f6454013542",
+        "results/raw/ppo-train-g1-seed4000/config.json": "6748259f5ca7dde4254c3bef0c4bb9ee9e34e3faad9912e6cedb1ace240ffd88"
+      },
+      "ppo-train-g1-seed5000": {
+        "gamma": 1.0,
+        "training_seed": 5000,
+        "model_final_parameters_sha256": "df4c8934f64189d3c82980fad14863a1f0e39f595034dac81aea2b03124471a5",
+        "ckpt_0_parameters_sha256": "47738dc8a92cb54f0d33e091df2c660dc77ea3a251e06814d27bb1a3a23ed748",
+        "results/raw/ppo-train-g1-seed5000/model_final.zip": "ca23a61933dd31bebadb87c80ce9faf7cb1c2a33c309eca4564f10df30ca5962",
+        "results/raw/ppo-train-g1-seed5000/ckpt_0.zip": "bafbae6ae32c8269a079973f4859f91cd36180d1a90927aa560fa35544b5a6bd",
+        "results/raw/ppo-train-g1-seed5000/dev_curve.csv": "265e4b990ea6f345c2eebf5bf397a38e74b7580d9373573fc5431279bcee071b",
+        "results/raw/ppo-train-g1-seed5000/dev_episodes.csv": "860e1931c736a19e105d2734b676a8b3d08e173ab81fb31b926a88a5e94d685c",
+        "results/raw/ppo-train-g1-seed5000/config.json": "42ee41455ff2e9a9936e456f290b32c3f6dad0c4eac12d1bc99c8b1242ac9ac4"
+      }
+    },
+    "untrained_source": "ckpt_0.zip of ppo-train-g0.99-seed<s>",
+    "mbt_gym": {
+      "commit": "1e1aa38ca35c4fa472777e3574f9c907f89bb5b0",
+      "dirty": false,
+      "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "seeds": {
+      "train_seeds": [
+        1000,
+        2000,
+        3000,
+        4000,
+        5000
+      ],
+      "dev_seed": 10000000,
+      "probe_seed": 40000000,
+      "test_seeds": [
+        30000000,
+        30010000,
+        30020000,
+        30030000,
+        30040000,
+        30050000,
+        30060000,
+        30070000,
+        30080000,
+        30090000
+      ],
+      "random_quote_seeds": [
+        50000000,
+        50010000,
+        50020000,
+        50030000,
+        50040000,
+        50050000,
+        50060000,
+        50070000,
+        50080000,
+        50090000
+      ],
+      "probe_random_quote_seed": 50100000,
+      "n_episodes": 1000,
+      "n_steps": 100
+    },
+    "versions": {
+      "python": "3.10.22",
+      "numpy": "1.23.5",
+      "gym": "0.26.2",
+      "stable_baselines3": "1.6.2",
+      "torch": "2.14.1+cpu",
+      "scipy": "1.15.3"
+    },
+    "settings": {
+      "torch_threads": 1,
+      "trained_steps": 10000000,
+      "gammas": [
+        0.99,
+        1.0
+      ],
+      "figure_time_index": 50,
+      "figure_inventories": [
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3
+      ],
+      "grid_inventories": [
+        -10,
+        -9,
+        -8,
+        -7,
+        -6,
+        -5,
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "tolerances": {
+        "dev": 1e-08,
+        "cj_reference": 1e-06,
+        "reward_identity": 1e-09,
+        "cj_table_depth": 1e-12,
+        "cj_table_return": 1e-09
+      }
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "mode": "probe",
+  "status": "completed",
+  "folder": "results/raw/ppo-eval/probe/probe01",
+  "command": [
+    "scripts/ppo_eval.py",
+    "probe",
+    "--run-id",
+    "probe01"
+  ],
+  "args": {
+    "mode": "probe",
+    "run_id": "probe01",
+    "torch_threads": 1
+  },
+  "started": "2026-12-11T20:09:37+00:00",
+  "executing_commit": "0869e6ba16da5ace40da778b3be473084453d60c",
+  "repo_dirty": false,
+  "repo_untracked_files": [
+    "scripts/ppo_eval.py"
+  ],
+  "versions": {
+    "python": "3.10.22",
+    "numpy": "1.23.5",
+    "gym": "0.26.2",
+    "stable_baselines3": "1.6.2",
+    "torch": "2.14.1+cpu",
+    "scipy": "1.15.3"
+  },
+  "hardware": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 198 Stepping 2, GenuineIntel",
+    "cpu_count": 24,
+    "torch_threads": 1
+  },
+  "policies": 19,
+  "episodes_per_market": 1000,
+  "fixture_derived": true,
+  "note": "The Figure 3 tables, the policy grid and the MAE and direction parts of the gamma comparison come from synthetic fixtures. The rewards come from the probe market only.",
+  "timing": {
+    "one_sweep_of_19_policies_seconds": 5.22,
+    "model_loading_seconds": 3.43,
+    "cj_tables_seconds": 8.28,
+    "one_policy_grid_seconds": 0.01,
+    "estimated_test_seconds": 64.0
+  },
+  "input_fingerprint": "ee5399aee480cd1eaff67b9c7a65b5fb2f44f007fb7286ecca637359595348db",
+  "finished": "2026-12-11T20:10:24+00:00",
+  "wall_clock_seconds": 47.4,
+  "output_sha256": {
+    "batch_summary.csv": "44b061a7963c132f317a3b5656ad1fbb1afc7d1fce0955a4fdfcf13965a08ee2",
+    "checks.json": "0ee221c6c1202e0fcb1055447c05bc631dced10361b719a7d74a2202a3063ce8",
+    "episodes.csv.gz": "08afdfc14b5280d80c85b2e24f555a5099f5e30d3c366d4fc3945c5096ad8bdb",
+    "figure3_scores.csv": "0d86afc9992a45d81562726a54fdb55300f5aeb98580acfb6a0f3dd68490567b",
+    "figure3_summary.json": "054dc90fa80696e871c375d8ef1ae1a14be05ed34075022ef6dac3ecfc473ad6",
+    "gamma_cells.csv": "73fd87a20190cdd3106a0b5d7bc1b58fc5abcc28e5b136878c804d2c8ce0d33f",
+    "gamma_comparison.json": "db78fac40eccede4bfd8c8902efdb27928137000f8dd5a713ad2519fe53283cf",
+    "gamma_pairs.csv": "a4b04bedd5ee5facc652c19780c84e58a2c26bf27d62fecbf806dc8ed1c75af3",
+    "manifest.candidate.json": "fcbce95188b130c2df706ef18e722c49215b661b70c4acf1df52be6da99f21c7",
+    "policy_grid.csv.gz": "34f4ea43b21a0e26530e10700a2fe4df3c2d1a19070d9b052102e9dc7297576e",
+    "policy_summary.csv": "ba346baaa30168b7813f9ae160da09c3b47c6beb7b3beafbe13654b7b96ca1df",
+    "quotes_figure3.csv": "26d510cb75c1658a65d3494d2e7d5e3268ce0eec8ea7185f375f5c487446c556"
+  }
+}

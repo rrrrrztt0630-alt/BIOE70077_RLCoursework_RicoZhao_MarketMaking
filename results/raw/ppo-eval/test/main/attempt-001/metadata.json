@@ -1,0 +1,71 @@
+{
+  "mode": "test",
+  "status": "completed",
+  "folder": "results/raw/ppo-eval/test/main/attempt-001",
+  "command": [
+    "scripts/ppo_eval.py",
+    "test",
+    "--freeze",
+    "configs/ppo_eval_freeze.json",
+    "--probe-report",
+    "results/raw/ppo-eval/probe/probe01/checks.json",
+    "--study-id",
+    "main"
+  ],
+  "args": {
+    "mode": "test",
+    "freeze": "configs/ppo_eval_freeze.json",
+    "probe_report": "results/raw/ppo-eval/probe/probe01/checks.json",
+    "study_id": "main",
+    "rerun_reason": null,
+    "torch_threads": 1
+  },
+  "started": "2026-12-11T20:26:29+00:00",
+  "executing_commit": "83925aa4a66ff734b23b72e06e086091ecd23147",
+  "repo_dirty": false,
+  "repo_untracked_files": [],
+  "versions": {
+    "python": "3.10.22",
+    "numpy": "1.23.5",
+    "gym": "0.26.2",
+    "stable_baselines3": "1.6.2",
+    "torch": "2.14.1+cpu",
+    "scipy": "1.15.3"
+  },
+  "hardware": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 198 Stepping 2, GenuineIntel",
+    "cpu_count": 24,
+    "torch_threads": 1
+  },
+  "policies": 19,
+  "episodes_per_market": 1000,
+  "fixture_derived": false,
+  "input_fingerprint": "ee5399aee480cd1eaff67b9c7a65b5fb2f44f007fb7286ecca637359595348db",
+  "freeze": {
+    "freeze_file": "configs/ppo_eval_freeze.json",
+    "freeze_file_sha256": "fcbce95188b130c2df706ef18e722c49215b661b70c4acf1df52be6da99f21c7",
+    "probe_report": "results/raw/ppo-eval/probe/probe01/checks.json",
+    "probe_report_sha256": "0ee221c6c1202e0fcb1055447c05bc631dced10361b719a7d74a2202a3063ce8",
+    "input_fingerprint": "ee5399aee480cd1eaff67b9c7a65b5fb2f44f007fb7286ecca637359595348db",
+    "tracked_and_committed": true,
+    "inputs_match": true,
+    "probe_passed": true
+  },
+  "rerun": null,
+  "finished": "2026-12-11T20:27:23+00:00",
+  "wall_clock_seconds": 57.1,
+  "output_sha256": {
+    "batch_summary.csv": "81d22cf78ccea50edcb4d6bdeb05328ed1ed59fee0a81537cebf5de039530564",
+    "checks.json": "d8b49c9b44de8805931907af18ebedc2a09d9e815ca0191c536e055d15ecb044",
+    "episodes.csv.gz": "4ac542b5df2759f02adec194d62cff596569ac41d1baefbf808f689f6f28c043",
+    "figure3_scores.csv": "19a70c2deffcd7427dc4a45e9c3938609af966df4501bc6a9d86271b6fdecb2d",
+    "figure3_summary.json": "42e0870fdb065117411113d6ef06837507c23a55032f738d676480b74d6b956b",
+    "gamma_cells.csv": "9c5f8015f5d05fc7e7487d324a2eee56eba926e7152f4308419f469da1fbc766",
+    "gamma_comparison.json": "7078121c3a30ed08331a7599354644c52fbca5fca116d8ef5d231f860df3d783",
+    "gamma_pairs.csv": "94cb5ea363563a7fb438ea2ead5b94c325eb21b860423934e264bdd446f87009",
+    "policy_grid.csv.gz": "bf5cdd60e1628b2e64d728a1a7682851772944a17dbdec840c3c3c09fada0d39",
+    "policy_summary.csv": "197ca2e600afb755633e1e700f6a47e712e106c59170f1b132ae74b4f86f2dc6",
+    "quotes_figure3.csv": "285a00c4ca58b117372028c63f39fd518394ecf95bf72ef76b91f774bcce7fe8"
+  }
+}

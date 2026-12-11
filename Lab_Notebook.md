@@ -128,3 +128,94 @@
 - The reload check passed for all 5 seeds.
 - These are development results only. I will compare gamma 0.99 and gamma 1 on the test seeds.
 - Raw results are in `results/raw/ppo-train-g1-seed*/`.
+
+---
+
+## 2026-12-11 PPO evaluation script and probe run
+- I wrote `scripts/ppo_eval.py`. It has two modes. `probe` runs the checks before testing on the probe market (seed 40,000,000) and writes a candidate freeze file. `test` checks the freeze file and then runs the held-out test markets.
+- I ran `python -B scripts/ppo_eval.py probe --run-id probe01`. The output is in `results/raw/ppo-eval/probe/probe01/`. All 7 checks before testing passed. Time 47.4 s.
+  1. All 10 final models load, and their parameter hashes match the 10,000,000-step rows in their `dev_curve.csv`. The script reproduced the saved development episodes of all 10 models: the largest reward difference over the 1,000 episodes of each model was 0, within the tolerance of 1e-08. The step-0 models of the two gammas are identical for each seed.
+  2. PPO gets [inventory, time], bid comes before ask, and CJ gets the full state. The CJ depths at t = 0.5 and q = -3, 0 and 3 match the reference values within 1e-06. The CJ lookup table (100 times, inventories -105 to 105) is exactly the same as direct CJ calls (largest depth difference 0).
+  3. The reward of every probe episode matches the wealth and inventory penalty formula. Largest gap 7.8e-14, within 1e-09.
+  4. Every episode has 100 steps and the right done flags, and all rewards and raw actions are finite.
+  5. All 19 policies get the same start inventories, mid prices, arrivals and fill uniforms. A rerun and a reversed policy order give the same results, and the development market is different.
+  6. The clipping shares are counted per side and bound.
+  7. The 19,000 probe rows have unique keys and cover all planned combinations.
+- The magnitude tolerance is tau = 0.16277611.
+
+## 2026-12-11 Freeze before the test
+- I copied `results/raw/ppo-eval/probe/probe01/manifest.candidate.json` to `configs/ppo_eval_freeze.json`. It stores the SHA-256 hashes of `Plan.md`, the scripts and the inputs of all 10 trained runs.
+- I committed `scripts/ppo_eval.py` and `configs/ppo_eval_freeze.json` in commit `83925aa` before the test run.
+
+## 2026-12-11 Held-out test
+- I ran `python -B scripts/ppo_eval.py test --freeze configs/ppo_eval_freeze.json --probe-report results/raw/ppo-eval/probe/probe01/checks.json --study-id main` once, at commit `83925aa`.
+- The test used the 10 test markets 30,000,000 to 30,090,000 with 1,000 episodes each, so 10,000 episodes per policy. There are 19 policies: 10 trained PPO models, 5 untrained models, CJ raw, CJ clipped, fixed depth 1 and random quotes. The output is in `results/raw/ppo-eval/test/main/attempt-001/`. Time 57.1 s.
+- Checks on the held-out test run:
+  - The freeze file was committed, and the current inputs and the probe report matched its hashes. The probe report says that all checks passed.
+  - The 190,000 episode rows have unique keys and cover all 19 policies in all 10 markets.
+  - The largest gap between the episode reward and the wealth and inventory penalty formula was 9.95e-14, within 1e-09.
+  - In every market, all 19 policies had the same start inventories, mid prices and random number generator states.
+  - Every episode has 100 steps and the right done flags, all values are finite, and the clipped policies stayed inside the action bounds.
+  - The CJ lookup table is exactly the same as direct CJ calls.
+  - `metadata.json` has `status` = `completed` and `fixture_derived` = `false`, and `checks.json` has `all_passed` = `true`.
+
+### Test reward
+| Policy | Mean reward | SD | Gap to CJ clipped | Mean PnL | Mean running penalty | Mean terminal penalty | Mean absolute inventory | Clipping share |
+|---|---|---|---|---|---|---|---|---|
+| CJ clipped | 5.1566 | 0.0580 | 0 | 6.4661 | 1.3068 | 0.0026 | 1.2539 | 1.49% |
+| CJ raw | 5.0750 | 0.0612 | -0.0816 | 6.3845 | 1.3068 | 0.0026 | 1.2539 | 1.49% |
+| PPO, gamma 0.99 (mean of 5 seeds) | 4.9164 (4.8481 to 4.9557) | 0.0428 | -0.2402 | 6.1191 | 1.2011 | 0.0016 | 1.1912 | 3.46% |
+| PPO, gamma 1 (mean of 5 seeds) | 4.8503 (4.7867 to 4.9232) | 0.0503 | -0.3063 | 5.9278 | 1.0761 | 0.0013 | 1.1017 | 4.32% |
+| Fixed depth 1 | 2.1803 | 0.1420 | -2.9763 | 7.3448 | 5.1507 | 0.0138 | 2.6136 | 0% |
+| Random quotes | -0.3251 | 0.1127 | -5.4818 | 4.1018 | 4.4159 | 0.0110 | 2.4636 | 0% |
+| Untrained (mean of 5 seeds) | -7.9432 (-7.9842 to -7.8792) | 0.0391 | -13.0999 | 0.0118 | 7.9304 | 0.0247 | 3.1544 | 43.7% to 70.9% |
+
+- The reward is PnL minus the running penalty minus the terminal penalty.
+- For the single policies (CJ clipped, CJ raw, fixed depth 1 and random quotes), the SD is the SD of the 10 test market means. For the PPO and untrained group means, the SD is the SD across the 5 training seeds.
+- The clipping share is the share of side quotes that the policy proposed outside the action bounds. For the policies that execute clipped actions, these quotes were clipped. CJ raw executes its raw depths, so its 1.49% are out-of-bounds proposals that it executed unclipped.
+- Every trained PPO model beats its untrained version, random quotes and fixed depth 1.
+- The mean reward of PPO with gamma 0.99 is 95.3% of the mean reward of CJ clipped. I use CJ clipped as the reference for the bounded action range, not as the exact optimum of the bounded problem.
+- CJ clipped earns 0.08163 more than CJ raw, while both have the same mean running penalty, terminal penalty and mean absolute inventory. In mbt_gym, a depth of 0 or less fills every arrival. So clipping a negative raw CJ depth to 0 does not change the fills, and only stops CJ from quoting through the mid price. This fits the identical inventory penalties of the two versions.
+- The raw actions of the untrained models fall below 0 in about 44% to 71% of side quotes (overall clipping share 43.7% to 70.9%) and are clipped to depth 0. So they earn almost no PnL (0.0118) and pay a large inventory penalty, which gives the mean reward of -7.94.
+
+### Figure 3 reproduction
+| Gamma | Direction scores | Models with 6/6 | MAE per seed (1000 to 5000) | Mean MAE (SD) | Models with MAE <= tau |
+|---|---|---|---|---|---|
+| 0.99 | 6, 6, 6, 6, 6 | 5/5 | 0.158392, 0.181720, 0.225065, 0.173701, 0.163467 | 0.1805 (0.0265) | 1/5 |
+| 1 | 6, 6, 6, 6, 6 | 5/5 | 0.184082, 0.219210, 0.280806, 0.227301, 0.238003 | 0.2299 (0.0349) | 0/5 |
+
+- Gamma 0.99 (main rule): 5/5 models have direction score 6/6, and 1/5 models have MAE <= tau = 0.162776. Both rules need 4/5. So the direction is reproduced, and the magnitude does not agree. Only seed 1000 (0.158392) is within tau. Seed 5000 (0.163467) misses it by 0.000691.
+- Gamma 1 (reported in the same way): 5/5 models have direction score 6/6, and 0/5 models have MAE <= tau. So the direction is reproduced, and the magnitude does not agree.
+- Separately, as a descriptive result, all 10 models move in the CJ direction at all 12 adjacent inventory steps.
+- Spread: the mean signed spread difference (bid + ask, PPO minus CJ) at t = 0.5 is positive for all 10 models, from +0.1963 to +0.4719. Averaged over seeds and the 7 inventories, it is +0.2887 for gamma 0.99 and +0.3263 for gamma 1. 57 of the 70 side quotes of gamma 0.99 and 52 of the 70 side quotes of gamma 1 are deeper than CJ. The spread is not wider at every inventory: for gamma 0.99 the mean spread difference at q = 3 is -0.088, where the inner quote is at or near the lower bound 0.
+- Centre slope: the slope of (ask - bid) / 2 against q is -0.3277 for CJ. The mean slope difference (PPO minus CJ) is -0.0147 for gamma 0.99 and -0.0681 for gamma 1. So the magnitude miss comes mainly from the quote level and spread, not from the inventory slope.
+- PPO has a lower mean absolute inventory than CJ clipped (1.19 for gamma 0.99 and 1.10 for gamma 1, against 1.25) and a lower running penalty, but also a lower PnL (6.12 and 5.93, against 6.47).
+
+### Gamma comparison
+| Training seed | Reward, gamma 0.99 | Reward, gamma 1 | Difference | MAE, gamma 0.99 | MAE, gamma 1 | Difference |
+|---|---|---|---|---|---|---|
+| 1000 | 4.9557 | 4.9232 | -0.0326 | 0.1584 | 0.1841 | +0.0257 |
+| 2000 | 4.9022 | 4.8570 | -0.0453 | 0.1817 | 0.2192 | +0.0375 |
+| 3000 | 4.8481 | 4.7867 | -0.0615 | 0.2251 | 0.2808 | +0.0557 |
+| 4000 | 4.9371 | 4.8596 | -0.0775 | 0.1737 | 0.2273 | +0.0536 |
+| 5000 | 4.9389 | 4.8254 | -0.1135 | 0.1635 | 0.2380 | +0.0745 |
+
+- Differences are gamma 1 minus gamma 0.99.
+- Reward: mean difference -0.0661, median -0.0615, SD 0.0315, 95% paired t-interval (df = 4) [-0.1051, -0.0270]. The interval is below zero. The means that leave out one pair range from -0.0744 to -0.0542. The correlation of the seed means is 0.78. The standard error of the paired difference over the 10 test market batches is 0.00439.
+- MAE: mean difference +0.0494, median +0.0536, SD 0.0187, 95% paired t-interval (df = 4) [+0.0262, +0.0726].
+- In all 5 pairs, gamma 0.99 has the higher reward and the lower MAE. The direction scores are 6 for both gammas in every pair.
+- Reward accounting (means of 5 seeds): gamma 0.99 has PnL 6.11908, running penalty 1.20110 and terminal penalty 0.00157. Gamma 1 has PnL 5.92778, running penalty 1.07614 and terminal penalty 0.00129. The difference is -0.19130 in PnL, +0.12496 from the lower running penalty and +0.00028 from the lower terminal penalty, which gives -0.06606 in reward.
+- This paired advantage of gamma 0.99 holds for these hyperparameters, the budget of 10,000,000 steps and this market. Possible reasons include a higher variance of the value and advantage estimates with gamma 1, gamma 1 not being tuned, or training not being finished after 10,000,000 steps. I do not claim a general benefit of discounting.
+
+### Figures
+- I wrote `scripts/plot_ppo_eval.py` after the frozen test run. It only reads the saved tables in `results/raw/ppo-eval/test/main/attempt-001/`. It draws three figures in the output folder (default `figures/ppo-eval/`), each as `.png` and `.pdf`:
+  - `figure3_ppo_vs_cj`: bid and ask depths at t = 0.5 for inventories -3 to 3, with CJ, the 5 seeds and their mean for each gamma.
+  - `policy_grid_over_time`: heatmaps over time (0.00 to 0.99) and inventory (-10 to 10) of the clipped depths of CJ, the mean of the 5 gamma 0.99 models, and PPO minus clipped CJ, for bid and ask.
+  - `eval_reward_and_gamma`: the paired test reward and the paired Figure 3 MAE of gamma 0.99 and gamma 1 for each training seed, with the CJ rewards and tau as reference lines.
+- Plot command: `D:\Anaconda3\envs\mbtgym\python.exe -B scripts/plot_ppo_eval.py`
+
+### Quote grid over time (exploratory)
+- At q = 0 and t = 0.99, the mean gamma 0.99 PPO spread is 0.953 wider than the clipped CJ spread (+0.492 bid and +0.461 ask).
+- Over much of the grid, the mean clipped gamma 0.99 PPO depths change less with time than the clipped CJ depths. I describe this as weak time dependence at many sampled inventories.
+- The grid gives every (t, q) state the same weight, including extreme inventories that the policies rarely visit.
+- This grid was not part of the main measures, so I treat these observations as exploratory.
