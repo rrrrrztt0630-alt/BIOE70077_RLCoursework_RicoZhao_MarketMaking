@@ -59,6 +59,7 @@ TEST_SEED_BASE = 30_000_000  # test market number i uses TEST_SEED_BASE + TEST_S
 TEST_SEED_STEP = 10_000
 N_TEST_MARKETS = 10
 PROBE_SEED = 40_000_000  # markets that only check the code
+RANDOM_QUOTE_SEED_BASE = 50_000_000  # the random quotes in test market i use RANDOM_QUOTE_SEED_BASE + TEST_SEED_STEP * i
 
 
 def market_seeds(seed):
@@ -84,6 +85,11 @@ def check_seed_ranges(extra_seeds=()):
             if value in used:
                 raise ValueError(f"The seed {value} is used twice: by {used[value]} and by {block} {purpose}.")
             used[value] = f"{block} {purpose}"
+    for i in range(N_TEST_MARKETS):
+        value = RANDOM_QUOTE_SEED_BASE + TEST_SEED_STEP * i
+        if value in used:
+            raise ValueError(f"The seed {value} is used twice: by {used[value]} and by random quotes {i}.")
+        used[value] = f"random quotes {i}"
     return blocks
 
 
