@@ -102,3 +102,29 @@
 
 ### Other
 - I added the pilot time to the Training time section in `Plan.md`.
+
+---
+
+## 2026-12-10 PPO training script
+- I wrote `scripts/ppo_train.py`. It runs checks before training, trains PPO, saves checkpoints and a development learning curve, and checks that the saved model reloads.
+- `scripts/check_env.py` now keeps all seed ranges in one place and checks that they never overlap.
+- Quick test with seed 1000 (200,000 steps): all checks passed. Deterministic mean reward went from -8.28 to -4.59. Raw results are in `results/raw/ppo-train-g0.99-seed1000-quick/`.
+- I do not commit the model `.zip` files. The final models will go in a GitHub Release.
+
+## 2026-12-10 PPO training, gamma 0.99
+- I trained PPO for 10,000,000 steps with seeds 1000, 2000, 3000, 4000 and 5000.
+- Final deterministic mean reward on the development seed: 4.78, 4.72, 4.72, 4.77 and 4.78 (mean 4.75).
+- Final stochastic mean reward: 4.10, 4.10, 4.13, 4.13 and 4.09.
+- The reload check passed for all 5 seeds.
+- Each run took about 7 minutes.
+- Raw results are in `results/raw/ppo-train-g0.99-seed*/`.
+
+---
+
+## 2026-12-11 PPO training, gamma 1
+- Same 5 seeds, with `--gamma 1`.
+- Final deterministic mean reward: 4.80, 4.73, 4.63, 4.72 and 4.66 (mean 4.71).
+- Final stochastic mean reward: 4.09, 4.15, 4.13, 4.14 and 4.08.
+- The reload check passed for all 5 seeds.
+- These are development results only. I will compare gamma 0.99 and gamma 1 on the test seeds.
+- Raw results are in `results/raw/ppo-train-g1-seed*/`.

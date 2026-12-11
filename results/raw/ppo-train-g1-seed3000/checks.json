@@ -1,0 +1,222 @@
+{
+  "seed_blocks": {
+    "train 1000": 1000,
+    "train 2000": 2000,
+    "train 3000": 3000,
+    "train 4000": 4000,
+    "train 5000": 5000,
+    "dev": 10000000,
+    "test 0": 30000000,
+    "test 1": 30010000,
+    "test 2": 30020000,
+    "test 3": 30030000,
+    "test 4": 30040000,
+    "test 5": 30050000,
+    "test 6": 30060000,
+    "test 7": 30070000,
+    "test 8": 30080000,
+    "test 9": 30090000,
+    "probe": 40000000
+  },
+  "seeds": {
+    "seeds_compared": [
+      1000,
+      2000,
+      10000000
+    ],
+    "same_seed_gives_identical_market": true,
+    "different_seeds_give_different_markets": true,
+    "global_numpy_and_random_generators_do_not_matter": true,
+    "parts_compared": [
+      "initial_inventory",
+      "midprice_noise",
+      "arrivals",
+      "fills",
+      "first_state",
+      "state_after_five_steps"
+    ]
+  },
+  "observation_equivalence": {
+    "steps": 100,
+    "columns": [
+      "inventory",
+      "time"
+    ],
+    "indices_in_full_state": [
+      1,
+      2
+    ],
+    "observations_rewards_and_dones_identical": true,
+    "dtypes": {
+      "observation": "float64",
+      "reward": "float64",
+      "done": "bool"
+    }
+  },
+  "terminal": {
+    "done_at_step": 100,
+    "time_limit_truncated_flag": false,
+    "observation_after_last_step_is_a_reset": true
+  },
+  "seeds_after_ppo": {
+    "markets_made_with_seed": 40000000,
+    "ppo_seeds": {
+      "first": 3000,
+      "second": 3000,
+      "other": 2000
+    },
+    "sub_seeds_after_ppo": {
+      "first": {
+        "expected": {
+          "initial_inventory": 3000,
+          "midprice_model": 3001,
+          "arrival_model": 3002,
+          "fill_probability_model": 3003
+        },
+        "seed_attributes_of_the_processes": {
+          "midprice_model": 3001,
+          "arrival_model": 3002,
+          "fill_probability_model": 3003
+        },
+        "generators_are_fresh": true
+      },
+      "second": {
+        "expected": {
+          "initial_inventory": 3000,
+          "midprice_model": 3001,
+          "arrival_model": 3002,
+          "fill_probability_model": 3003
+        },
+        "seed_attributes_of_the_processes": {
+          "midprice_model": 3001,
+          "arrival_model": 3002,
+          "fill_probability_model": 3003
+        },
+        "generators_are_fresh": true
+      },
+      "other": {
+        "expected": {
+          "initial_inventory": 2000,
+          "midprice_model": 2001,
+          "arrival_model": 2002,
+          "fill_probability_model": 2003
+        },
+        "seed_attributes_of_the_processes": {
+          "midprice_model": 2001,
+          "arrival_model": 2002,
+          "fill_probability_model": 2003
+        },
+        "generators_are_fresh": true
+      }
+    },
+    "same_seed_gives_identical_market": true,
+    "different_seeds_give_different_markets": true
+  },
+  "market": {
+    "settings": {
+      "terminal_time": 1.0,
+      "n_steps": 100,
+      "num_trajectories": 1000,
+      "max_inventory": 100,
+      "initial_inventory": [
+        -4,
+        5
+      ],
+      "volatility": 0.1,
+      "arrival_rate": [
+        10.0,
+        10.0
+      ],
+      "fill_exponent": 1,
+      "per_step_penalty": 0.5,
+      "terminal_penalty": 0.001,
+      "inventory_exponent": 2.0,
+      "normalise_action_space": false,
+      "normalise_observation_space": false,
+      "normalise_rewards": false
+    },
+    "classes": {
+      "market": "TradingEnvironment",
+      "dynamics": "LimitOrderModelDynamics",
+      "midprice_model": "BrownianMotionMidpriceModel",
+      "arrival_model": "PoissonArrivalModel",
+      "fill_probability_model": "ExponentialFillFunction",
+      "reward_function": "CjMmCriterion"
+    }
+  },
+  "action_space": {
+    "low": [
+      0.0,
+      0.0
+    ],
+    "high": [
+      4.605170249938965,
+      4.605170249938965
+    ]
+  },
+  "training_market_seeds": {
+    "expected": {
+      "initial_inventory": 3000,
+      "midprice_model": 3001,
+      "arrival_model": 3002,
+      "fill_probability_model": 3003
+    },
+    "seed_attributes_of_the_processes": {
+      "midprice_model": 3001,
+      "arrival_model": 3002,
+      "fill_probability_model": 3003
+    },
+    "generators_are_fresh": true
+  },
+  "architecture": {
+    "actor": [
+      "Linear(2,256)",
+      "Tanh",
+      "Linear(256,256)",
+      "Tanh",
+      "Linear(256,2)"
+    ],
+    "critic": [
+      "Linear(2,256)",
+      "Tanh",
+      "Linear(256,256)",
+      "Tanh",
+      "Linear(256,1)"
+    ],
+    "n_parameters": 133893,
+    "parameters": {
+      "log_std": 2,
+      "mlp_extractor.policy_net.0.weight": 512,
+      "mlp_extractor.policy_net.0.bias": 256,
+      "mlp_extractor.policy_net.2.weight": 65536,
+      "mlp_extractor.policy_net.2.bias": 256,
+      "mlp_extractor.value_net.0.weight": 512,
+      "mlp_extractor.value_net.0.bias": 256,
+      "mlp_extractor.value_net.2.weight": 65536,
+      "mlp_extractor.value_net.2.bias": 256,
+      "action_net.weight": 512,
+      "action_net.bias": 2,
+      "value_net.weight": 256,
+      "value_net.bias": 1
+    }
+  },
+  "action_path": {
+    "grid_points": 2100,
+    "equal_to_model_predict": true
+  },
+  "final_timesteps": 10000000,
+  "final_n_updates": 300,
+  "final_action_path": {
+    "grid_points": 2100,
+    "equal_to_model_predict": true
+  },
+  "reload": {
+    "grid_points": 2100,
+    "actions_equal": true,
+    "max_abs_difference": 0.0,
+    "grid_actions_sha256": "d56449d067c0748741a17ea48fbb5f829ccec0423aff627d8bd477ae2f72daf6",
+    "model_sha256": "1d978ae4b82e99c9e731fe93eaf1c99963fce1f05121a4c67b98997c9954871f",
+    "parameters_sha256": "158509f8a710bbc0f934d9dd823c081d20649ee7b594d7b13c2b7f2dd04c0a35",
+    "loaded_parameters_sha256": "158509f8a710bbc0f934d9dd823c081d20649ee7b594d7b13c2b7f2dd04c0a35"
+  }
+}

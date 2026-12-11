@@ -1,0 +1,138 @@
+{
+  "run": "ppo-train-g0.99-seed5000",
+  "command": [
+    "scripts/ppo_train.py",
+    "--seed",
+    "5000"
+  ],
+  "args": {
+    "seed": 5000,
+    "gamma": 0.99,
+    "total_timesteps": null,
+    "eval_every": null,
+    "quick": false,
+    "torch_threads": 1,
+    "name": null
+  },
+  "total_timesteps": 10000000,
+  "eval_every": 1000000,
+  "n_dev_episodes": 1000,
+  "seeds": {
+    "train": 5000,
+    "train_sub_seeds": {
+      "initial_inventory": 5000,
+      "midprice_model": 5001,
+      "arrival_model": 5002,
+      "fill_probability_model": 5003
+    },
+    "dev": 10000000,
+    "dev_sub_seeds": {
+      "initial_inventory": 10000000,
+      "midprice_model": 10000001,
+      "arrival_model": 10000002,
+      "fill_probability_model": 10000003
+    },
+    "probe": 40000000,
+    "test_base": 30000000,
+    "test_step": 10000,
+    "blocks": {
+      "train 1000": 1000,
+      "train 2000": 2000,
+      "train 3000": 3000,
+      "train 4000": 4000,
+      "train 5000": 5000,
+      "dev": 10000000,
+      "test 0": 30000000,
+      "test 1": 30010000,
+      "test 2": 30020000,
+      "test 3": 30030000,
+      "test 4": 30040000,
+      "test 5": 30050000,
+      "test 6": 30060000,
+      "test 7": 30070000,
+      "test 8": 30080000,
+      "test 9": 30090000,
+      "probe": 40000000
+    },
+    "train_sub_seeds_read_back": {
+      "midprice_model": 5001,
+      "arrival_model": 5002,
+      "fill_probability_model": 5003
+    }
+  },
+  "started": "2026-12-10T23:34:26+00:00",
+  "git_commit": "09cd5bdd8391b74e6e2618af24a372870bec4634",
+  "git_dirty": false,
+  "git_untracked_files": [],
+  "mbt_gym_commit": "1e1aa38ca35c4fa472777e3574f9c907f89bb5b0",
+  "mbt_gym_dirty": false,
+  "versions": {
+    "python": "3.10.22",
+    "numpy": "1.23.5",
+    "gym": "0.26.2",
+    "stable_baselines3": "1.6.2",
+    "torch": "2.14.1+cpu"
+  },
+  "hardware": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 198 Stepping 2, GenuineIntel",
+    "cpu_count": 24,
+    "torch_threads": 1
+  },
+  "status": "completed",
+  "ppo": {
+    "policy": "ActorCriticPolicy",
+    "net_arch": [
+      {
+        "pi": [
+          256,
+          256
+        ],
+        "vf": [
+          256,
+          256
+        ]
+      }
+    ],
+    "log_std_init": 0.0,
+    "policy_kwargs": {
+      "net_arch": [
+        {
+          "pi": [
+            256,
+            256
+          ],
+          "vf": [
+            256,
+            256
+          ]
+        }
+      ]
+    },
+    "activation_fn": "Tanh",
+    "ortho_init": true,
+    "optimizer": "Adam",
+    "optimizer_kwargs": {
+      "eps": 1e-05
+    },
+    "n_steps": 100,
+    "batch_size": 10000,
+    "n_epochs": 3,
+    "gamma": 0.99,
+    "gae_lambda": 0.95,
+    "learning_rate": 0.0003,
+    "clip_range": 0.2,
+    "clip_range_vf": null,
+    "normalize_advantage": true,
+    "ent_coef": 0.0,
+    "vf_coef": 0.5,
+    "max_grad_norm": 0.5,
+    "use_sde": false,
+    "target_kl": null,
+    "device": "cpu",
+    "seed": 5000
+  },
+  "model_final_sha256": "4ba8d061a3cf01dc7115965b25c516389ef22ca76920af10b440ef7b9f85e8c9",
+  "finished": "2026-12-10T23:41:23+00:00",
+  "wall_clock_seconds": 416.4
+}
