@@ -1805,14 +1805,16 @@
     ],
     "terminal_time": 1.0
   },
+  "ppo_full_policy_tables_sha256": "7aca48ba685a6664dde8a46e8bdc46fba6aa2f4ef37e488d2f8a97f11437d00d",
   "ppo_grid_source": "full_model_query",
-  "runtime_seconds": 80.3,
+  "runtime_seconds": 93.2,
   "script": "scripts/dp_reference.py",
   "static_dp_curve": {
     "best_t_freeze": 0.5300000000000002,
     "best_t_freeze_J_1": 5.082004678406188,
     "j_dp_time_dependent": 5.156067233025052,
     "minimum_loss_from_time_invariance": 0.07406255461886424,
+    "minimum_loss_from_time_invariance_meaning": "the smallest gap to the dynamic DP among the 100 frozen-time DP slices; an upper bound on the minimum unavoidable loss of any time-invariant inventory policy, which could do better than these slices",
     "t_freeze_0.00_J_1": 5.062511175660083,
     "t_freeze_0.50_J_1": 5.081663122228589,
     "t_freeze_0.50_loss": 0.07440411079646303,

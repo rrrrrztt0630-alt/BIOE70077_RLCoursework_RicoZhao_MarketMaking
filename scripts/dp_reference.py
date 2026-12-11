@@ -1,6 +1,9 @@
-# This script solves the market of the mbt_gym example notebook exactly, with dynamic programming, and gives the
-# yardstick for my PPO results. Run it from the repo root:
+# This script solves the market of the mbt_gym example notebook with dynamic programming, and gives the
+# yardstick for my PPO results. The solution is the discrete-time reference solution for this market when the cash
+# clip is inactive. Run it from the repo root:
 #   python -B scripts/dp_reference.py --ppo-models require
+# Without the saved model files, the PPO results can be recomputed from the saved full policy tables:
+#   python -B scripts/dp_reference.py --ppo-models tables
 #
 # What it does:
 # 1. It builds the exact one-step law of the market from the mbt_gym source code (see the notes below).
@@ -12,7 +15,8 @@
 #    both J_1 (undiscounted) and J_0.99 (discounted). The PPO policies are queried on all 201 inventories and 100
 #    times from the saved models when they are found, and otherwise taken from the saved policy grid.
 # 4. It splits the loss of every policy against the DP into the states where it is made (performance difference
-#    lemma) and evaluates the DP policy frozen at one time (the static benchmark).
+#    lemma) and evaluates the 100 frozen-time slices of the DP policy (the static benchmark). The smallest gap of
+#    these 100 slices is an upper bound on the minimum unavoidable loss of any time-invariant inventory policy.
 # 5. It checks the exact numbers against the 10,000 test episodes of ppo_eval.py (attempt-001) and against the real
 #    mbt_gym market itself (settings, one step, bounds, full episodes, PnL and penalties, cash clipping).
 # 6. It compares the quotes of DP, CJ and PPO at t = 0.5 for the inventories -3 to 3 (Figure 3).
@@ -36,7 +40,8 @@
 # 100 steps is -alpha * q_start^2 * (dt / T) * sum_k gamma^k, which is -alpha * q_start^2 for gamma = 1.
 #
 # The market clips the cash at +-X_max with X_max = n_steps * max_stock_price = 10,040 and the inventory at +-100.
-# The exact evaluation assumes that the cash never reaches X_max. The market check below counts the clipping events.
+# The DP solution and the exact evaluation assume that the cash never reaches X_max. They are exact when the cash
+# clip is inactive. The market check below counts the clipping events.
 #
 # Code taken from mbt_gym: the formula of CarteaJaimungalMmAgent. I wrote it again here and compare it with the
 # original when mbt_gym is found. I used mbt_gym at commit 1e1aa38 from github.com/JJJerome/mbt_gym (BSD 3-Clause).
@@ -570,6 +575,79 @@ def parameter_hash(model):
     return digest.hexdigest()
 
 
+TABLES_SHA_KEY = "ppo_full_policy_tables_sha256"
+
+
+def read_committed_policy_tables(tables_path, summary_path, expected_sha256, summary_given, attempt_grids):
+    """Reads the full policy tables of the ten PPO models from a saved .npz file, without the model files.
+    Returns (tables, report). It stops if the file differs from what the script saves: the SHA-256 hash recorded in
+    the summary next to it (or given with --tables-sha256), the names and order of the arrays, the inventory and
+    time axes, the shape and type of every table, finite values, and depths inside [0, DEPTH_MAX]. When the saved
+    policy grid of attempt-001 is found, the quotes on -10 to 10 must equal it bit for bit."""
+    if not tables_path.exists():
+        raise ValueError(f"The policy table file {tables_path} was not found.")
+    digest = file_sha256(tables_path)
+    recorded = None
+    recorded_from = None
+    if summary_path.exists():
+        recorded = json.loads(summary_path.read_text(encoding="utf-8")).get(TABLES_SHA_KEY)
+        recorded_from = str(summary_path)
+    elif summary_given:
+        raise ValueError(f"The reference summary {summary_path} was not found.")
+    if expected_sha256 is not None:
+        if recorded is not None and recorded.lower() != expected_sha256.lower():
+            raise ValueError(f"--tables-sha256 and {summary_path} give different SHA-256 hashes.")
+        recorded = expected_sha256
+        recorded_from = "--tables-sha256"
+    if recorded is not None and digest != recorded.lower():
+        raise ValueError(f"{tables_path} has the SHA-256 hash {digest}, but {recorded_from} records {recorded}.")
+
+    names = [ppo_id(g, s) for g in (0.99, 1.0) for s in TRAIN_SEEDS]
+    expected_keys = ["inventories", "times"] + names
+    tables = {}
+    try:
+        archive = np.load(tables_path, allow_pickle=False)
+    except Exception as error:
+        raise ValueError(f"{tables_path} could not be read as an .npz file ({error}).")
+    with archive as data:
+        if list(data.files) != expected_keys:
+            raise ValueError(f"{tables_path} holds the arrays {list(data.files)}, not {expected_keys}.")
+        if data["inventories"].shape != INVENTORIES.shape or not np.array_equal(data["inventories"], INVENTORIES):
+            raise ValueError(f"The inventory axis of {tables_path} is not -100 to 100.")
+        if data["times"].shape != GRID_TIMES.shape or not np.array_equal(data["times"], GRID_TIMES):
+            raise ValueError(f"The time axis of {tables_path} is not the 100 times 0.00 to 0.99.")
+        for name in names:
+            table = data[name]
+            if table.shape != (N_STEPS, N_STATES, 2):
+                raise ValueError(f"The table of {name} has shape {table.shape}, not {(N_STEPS, N_STATES, 2)}.")
+            if table.dtype != np.float32:
+                raise ValueError(f"The table of {name} has type {table.dtype}, not float32.")
+            if not np.isfinite(table).all():
+                raise ValueError(f"The table of {name} has values that are not finite.")
+            if table.min() < 0.0 or table.max() > DEPTH_MAX:
+                raise ValueError(f"The table of {name} has depths outside [0, {DEPTH_MAX}].")
+            tables[name] = table.astype(np.float64)
+    window_mask = np.abs(INVENTORIES) <= GRID_LIMIT
+    if attempt_grids:
+        for name in names:
+            if name in attempt_grids and not np.array_equal(tables[name][:, window_mask, :], attempt_grids[name]):
+                raise ValueError(f"The quotes of {name} on -10 to 10 in {tables_path} differ from the saved policy grid "
+                                 "of attempt-001.")
+        window_check = "identical to the saved policy grid of attempt-001"
+    else:
+        window_check = "not checked, because the saved policy grid of attempt-001 was not found"
+    if recorded is None:
+        hash_check = "no recorded SHA-256 hash was found, so the hash was only computed"
+    else:
+        hash_check = f"match with {recorded_from}"
+    report = {"tables_file": str(tables_path), "tables_sha256": digest, "sha256_check": hash_check,
+              "policies": names, "shape_of_each_table": [N_STEPS, N_STATES, 2], "dtype": "float32",
+              "all_values_finite": True, "depth_bounds": [0.0, DEPTH_MAX],
+              "inventory_axis": [-MAX_INVENTORY, MAX_INVENTORY], "time_axis": [float(GRID_TIMES[0]), float(GRID_TIMES[-1])],
+              "grid_minus_10_to_10": window_check}
+    return tables, report
+
+
 def query_ppo_models(repo_root, freeze_path, attempt_grids):
     """Loads the ten final PPO models and asks each of them for its deterministic quotes at all 201 inventories and
     100 times. Returns (tables, report), or (None, reason) when the models, torch or stable-baselines3 are missing.
@@ -968,9 +1046,18 @@ def parse_args():
     parser.add_argument("--mbt-gym-dir", default=None, help="the mbt_gym clone. Default: next to the repo root")
     parser.add_argument("--mbt-gym-episodes", type=int, default=100_000,
                         help="episodes played in the real market for each policy. 0 skips the market checks")
-    parser.add_argument("--ppo-models", choices=["auto", "require", "skip"], default="auto",
+    parser.add_argument("--ppo-models", choices=["auto", "require", "skip", "tables"], default="auto",
                         help="auto: query the saved models if they are found and use the saved grid otherwise. "
-                             "require: stop if the models cannot be queried. skip: use the saved grid")
+                             "require: stop if the models cannot be queried. skip: use the saved grid. "
+                             "tables: read the saved full policy tables instead of the models")
+    parser.add_argument("--ppo-tables", default=None,
+                        help="the saved full policy tables for --ppo-models tables. "
+                             "Default: <repo-root>/results/raw/dp-reference/ppo_full_policy_tables.npz")
+    parser.add_argument("--reference-summary", default=None,
+                        help="the summary that records the SHA-256 hash of the saved full policy tables. "
+                             "Default: dp_reference_summary.json next to --ppo-tables")
+    parser.add_argument("--tables-sha256", default=None,
+                        help="the expected SHA-256 hash of the saved full policy tables, if it is not read from a summary")
     return parser.parse_args()
 
 
@@ -994,7 +1081,17 @@ def main():
     repo_root = Path(args.repo_root).resolve()
     attempt = Path(args.attempt_dir) if args.attempt_dir else repo_root / "results" / "raw" / "ppo-eval" / "test" / "main" / "attempt-001"
     freeze_path = Path(args.freeze) if args.freeze else repo_root / "configs" / "ppo_eval_freeze.json"
-    out = Path(args.out) if args.out else repo_root / "results" / "raw" / "dp-reference"
+    if args.out:
+        out = Path(args.out)
+    elif args.ppo_models == "tables":
+        out = repo_root / "results" / "raw" / "dp-reference-recheck"
+    else:
+        out = repo_root / "results" / "raw" / "dp-reference"
+    tables_path = Path(args.ppo_tables) if args.ppo_tables else repo_root / "results" / "raw" / "dp-reference" / "ppo_full_policy_tables.npz"
+    summary_path = Path(args.reference_summary) if args.reference_summary else tables_path.parent / "dp_reference_summary.json"
+    if args.ppo_models == "tables" and out.resolve() == tables_path.resolve().parent:
+        raise ValueError(f"--out {out} is the folder of {tables_path}. Give another --out, so that the saved tables "
+                         "and their results are not overwritten.")
     mbt_dir = Path(args.mbt_gym_dir) if args.mbt_gym_dir else repo_root.parent / "mbt_gym"
     out.mkdir(parents=True, exist_ok=True)
     times = decision_times()
@@ -1059,14 +1156,22 @@ def main():
 
     full_tables = None
     model_report = None
-    if args.ppo_models != "skip":
+    table_report = None
+    if args.ppo_models == "tables":
+        full_tables, table_report = read_committed_policy_tables(
+            tables_path, summary_path, args.tables_sha256, args.reference_summary is not None, saved_grids)
+    elif args.ppo_models != "skip":
         full_tables, model_report = query_ppo_models(repo_root, freeze_path, saved_grids)
         if full_tables is None:
             if args.ppo_models == "require":
                 raise ValueError(f"--ppo-models require was given, but {model_report}.")
             print(f"The PPO models were not queried: {model_report}")
     extrapolated = {policy_id: extend_grid(table) for policy_id, table in saved_grids.items()} if saved_grids else {}
-    if full_tables is not None:
+    if table_report is not None:
+        ppo_tables, ppo_source = full_tables, "committed_full_tables"
+        checks["ppo_models"] = table_report
+        print(f"PPO policies: all 201 inventories x 100 times from the saved full policy tables ({table_report['sha256_check']})")
+    elif full_tables is not None:
         ppo_tables, ppo_source = full_tables, "full_model_query"
         checks["ppo_models"] = model_report
         print("PPO policies: all 201 inventories x 100 times from the saved models, grid -10 to 10 identical to attempt-001")
@@ -1080,9 +1185,10 @@ def main():
         policies[policy_id] = quote_policy(ppo_tables[policy_id][:, :, 0], ppo_tables[policy_id][:, :, 1])
     ppo_names = [ppo_id(g, s) for g in (0.99, 1.0) for s in TRAIN_SEEDS if ppo_id(g, s) in ppo_tables]
     summary["ppo_grid_source"] = ppo_source
-    if full_tables is not None:
+    if full_tables is not None and table_report is None:
         np.savez_compressed(out / "ppo_full_policy_tables.npz", inventories=INVENTORIES, times=GRID_TIMES,
                             **{name: ppo_tables[name].astype(np.float32) for name in ppo_names})
+        summary[TABLES_SHA_KEY] = file_sha256(out / "ppo_full_policy_tables.npz")
 
     # 3. Exact evaluation of every policy: J_1 and J_0.99 with a uniform start, and the test of ppo_eval.py
     test_cells, test_source = read_test_cells(attempt)
@@ -1245,6 +1351,9 @@ def main():
         "j_dp_time_dependent": j_dp, "t_freeze_0.50_J_1": float(curve[FIGURE_STEP]),
         "t_freeze_0.50_loss": j_dp - float(curve[FIGURE_STEP]), "best_t_freeze": float(times[best]),
         "best_t_freeze_J_1": float(curve[best]), "minimum_loss_from_time_invariance": j_dp - float(curve[best]),
+        "minimum_loss_from_time_invariance_meaning": (
+            "the smallest gap to the dynamic DP among the 100 frozen-time DP slices; an upper bound on the minimum "
+            "unavoidable loss of any time-invariant inventory policy, which could do better than these slices"),
         "t_freeze_0.00_J_1": float(curve[0]), "t_freeze_0.99_J_1": float(curve[-1])}
     print(f"static DP curve: {summary['static_dp_curve']}")
 
