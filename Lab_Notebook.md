@@ -176,7 +176,7 @@
 - Every trained PPO model beats its untrained version, random quotes and fixed depth 1.
 - The mean reward of PPO with gamma 0.99 is 95.3% of the mean reward of CJ clipped. I use CJ clipped as the reference for the bounded action range, not as the exact optimum of the bounded problem.
 - CJ clipped earns 0.08163 more than CJ raw, while both have the same mean running penalty, terminal penalty and mean absolute inventory. In mbt_gym, a depth of 0 or less fills every arrival. So clipping a negative raw CJ depth to 0 does not change the fills, and only stops CJ from quoting through the mid price. This fits the identical inventory penalties of the two versions.
-- The raw actions of the untrained models fall below 0 in about 44% to 71% of side quotes (overall clipping share 43.7% to 70.9%) and are clipped to depth 0. So they earn almost no PnL (0.0118) and pay a large inventory penalty, which gives the mean reward of -7.94.
+- The untrained models show high clipping shares (43.7% to 70.9% of side quotes clipped at the lower bound 0), near-zero mean PnL (0.0118) and large running inventory penalties (7.9304), giving a mean reward of -7.9432.
 
 ### Figure 3 reproduction
 | Gamma | Direction scores | Models with 6/6 | MAE per seed (1000 to 5000) | Mean MAE (SD) | Models with MAE <= tau |
@@ -188,7 +188,7 @@
 - Gamma 1 (reported in the same way): 5/5 models have direction score 6/6, and 0/5 models have MAE <= tau. So the direction is reproduced, and the magnitude does not agree.
 - Separately, as a descriptive result, all 10 models move in the CJ direction at all 12 adjacent inventory steps.
 - Spread: the mean signed spread difference (bid + ask, PPO minus CJ) at t = 0.5 is positive for all 10 models, from +0.1963 to +0.4719. Averaged over seeds and the 7 inventories, it is +0.2887 for gamma 0.99 and +0.3263 for gamma 1. 57 of the 70 side quotes of gamma 0.99 and 52 of the 70 side quotes of gamma 1 are deeper than CJ. The spread is not wider at every inventory: for gamma 0.99 the mean spread difference at q = 3 is -0.088, where the inner quote is at or near the lower bound 0.
-- Centre slope: the slope of (ask - bid) / 2 against q is -0.3277 for CJ. The mean slope difference (PPO minus CJ) is -0.0147 for gamma 0.99 and -0.0681 for gamma 1. So the magnitude miss comes mainly from the quote level and spread, not from the inventory slope.
+- Spread vs centre error: the slope of (ask - bid) / 2 against q is -0.3277 for CJ, and the mean slope difference (PPO minus CJ) is -0.0147 for gamma 0.99 and -0.0681 for gamma 1. Comparing half-spread error |(e_b + e_a) / 2| against centre error |(e_a - e_b) / 2| across all 35 (seed, inventory) cells, spread error is the larger component in 28 of 35 cells at gamma 0.99 (89.8% of squared side-depth error) and in 19 of 35 cells at gamma 1 (66.3%). The primary group generally quotes too wide, while the gamma 1 policies also show a noticeably steeper centre response to inventory.
 - PPO has a lower mean absolute inventory than CJ clipped (1.19 for gamma 0.99 and 1.10 for gamma 1, against 1.25) and a lower running penalty, but also a lower PnL (6.12 and 5.93, against 6.47).
 
 ### Gamma comparison
@@ -217,5 +217,42 @@
 ### Quote grid over time (exploratory)
 - At q = 0 and t = 0.99, the mean gamma 0.99 PPO spread is 0.953 wider than the clipped CJ spread (+0.492 bid and +0.461 ask).
 - Over much of the grid, the mean clipped gamma 0.99 PPO depths change less with time than the clipped CJ depths. I describe this as weak time dependence at many sampled inventories.
-- The grid gives every (t, q) state the same weight, including extreme inventories that the policies rarely visit.
+- The grid weights each (t, q) state equally, while the episode-reward calculation weights states according to the paths the policy actually visits.
 - This grid was not part of the main measures, so I treat these observations as exploratory.
+
+## 2026-12-11 — Discrete-time DP reference solution (post-test explanatory analysis)
+- After seeing the frozen held-out test results (`attempt-001`), I added `scripts/dp_reference.py` as a post-test explanatory analysis to compute the exact discrete-time dynamic programming (DP) optimum of the `mbt_gym` market (`1e1aa38`, `T = 1.0`, `n_steps = 100`, `dt = 0.01`, `lambda = 10`, `kappa = 1.0`, `phi = 0.5`, `alpha = 0.001`, `max_inventory = 100`, action bounds `[0, 4.605170249938965]` in float32, `q_0 ~ Uniform{-4..4}`). This does not alter the frozen test protocol or primary verdicts.
+- Command: `D:\Anaconda3\envs\mbtgym\python.exe -B scripts/dp_reference.py --ppo-models require`
+- Output folder: `results/raw/dp-reference/`. Runtime: `80.3 s` (`0.04 s` for `gamma = 1` DP, `0.08 s` for `gamma = 0.99` DP, `18.1 s` for real-market rollout checks). `PPO grid source: full_model_query` (all 10 saved final PPO models queried deterministically across all `201 x 100` states with zero tail extrapolation).
+
+### Verification and global optimality checks
+- Input provenance: all file SHA-256 digests in `results/raw/ppo-eval/test/main/attempt-001/` and all model hashes in `configs/ppo_eval_freeze.json` matched. The queried PPO actions on `q in [-10, 10]` were bit-identical to `attempt-001/policy_grid.csv.gz`.
+- Strict concavity and optimality: in fill-probability coordinates, `max rho = c * kappa * |K|` (with `c = lambda * dt = 0.1` and `K` on the full continuation `F(q')`) is `0.100199` for `gamma = 1` and `0.063596` for `gamma = 0.99` (both at `t = 0, q = 96`), well below `1`, confirming a unique global optimum at every interior state. Max KKT residual is `1.17e-17` (`gamma = 1`) and `2.20e-17` (`gamma = 0.99`), with `0` boundary KKT residual at `q = +-100`.
+- Symmetry: `max |V(t, q) - V(t, -q)|` is `1.82e-12` (`gamma = 1`) and `2.73e-12` (`gamma = 0.99`); mirrored bid-vs-ask quote asymmetry is at most `2.58e-14` and `5.15e-14`.
+- Agreement with `attempt-001` and `mbt_gym`: exact Markov-chain expectations stratified by the actual test start inventories match all 14 held-out test means with `max |z| = 0.527`. Fresh 100,000-episode `mbt_gym` rollouts on dedicated non-test seeds (`70,100,000` to `70,140,000`) agree with `max |z| = 1.30`, with `0` cash-clipping events (max `|cash|` `1315.5` vs `X_max = 10040`).
+
+### Exact Markov-chain expected values (uniform start `q_0 in {-4..4}`)
+| Policy | Undiscounted `J_1` | Discounted `J_0.99` |
+|---|---|---|
+| DP, gamma 1 | 5.15607 | 3.05700 |
+| DP, gamma 0.99 | 5.13503 | 3.07227 |
+| CJ clipped | 5.15553 | 3.05794 |
+| CJ raw | 5.07382 | 2.98565 |
+| PPO, gamma 0.99 (mean of 5 seeds) | 4.93081 | 2.92953 |
+| PPO, gamma 1 (mean of 5 seeds) | 4.86838 | 2.87037 |
+| Fixed depth 1 (`fixed_1`) | 2.22106 | 1.59311 |
+| Random quotes (`random_uniform`) | -0.30698 | -0.08477 |
+
+- Both `J_1` and `J_0.99` include the constant `-alpha * q_0^2 * (dt / T) * sum(gamma^k)` term (`k = 0..99`).
+- `CJ clipped` is within `0.00054` (`0.01%`) of the exact discrete-time optimum `DP, gamma 1`, and at `t = 0.5, q in [-3, 3]` the DP and CJ quote curves have MAE `0.0109` (spreads `2.3165` vs `2.3358` at `q = 0`, and `2.2844` vs `2.3077` at `|q| = 3`). Discretisation and action clipping therefore explain essentially none of PPO's `0.225` reward gap.
+- Discounting the DP objective to `gamma = 0.99` reduces `J_1` by only `0.02104` (while raising `J_0.99` by `0.01526`). Because PPO with `gamma = 1` underperforms PPO with `gamma = 0.99` on both `J_1` (`-0.0624`) and `J_0.99` (`-0.0592`), the observed advantage of `gamma = 0.99` in PPO comes from learning dynamics rather than the discounted objective itself.
+
+### Bellman-regret decomposition and static frozen-time benchmark
+| Policy group (5-seed mean, `J_1` loss vs DP `gamma = 1`) | Total regret | `q = 0` | `|q| = 1..3` | `|q| = 4..10` | `|q| >= 11` | `t in [0, 0.5)` | `t in [0.5, 0.8)` | `t in [0.8, 0.99]` |
+|---|---|---|---|---|---|---|---|---|
+| PPO, gamma 0.99 | 0.22526 | 0.07738 (34.4%) | 0.14331 (63.6%) | 0.00458 (2.0%) | 0 | 0.05446 (24.2%) | 0.07042 (31.3%) | 0.10039 (44.6%) |
+| PPO, gamma 1 | 0.28769 | 0.10588 (36.8%) | 0.17907 (62.2%) | 0.00273 (0.9%) | 0 | 0.07699 (26.8%) | 0.08830 (30.7%) | 0.12239 (42.5%) |
+
+- The Performance Difference Lemma identity holds per start inventory `q_0` to max error `1.07e-14` (`gamma = 1`) and `3.61e-15` (`gamma = 0.99`).
+- Roughly 98% of PPO's reward loss sits in the frequently visited core inventory states `|q| <= 3`, and 44.6% (`gamma = 0.99`) occurs in the last 20 decision steps (`t in [0.8, 0.99]`).
+- Static frozen-time DP curve (`gamma = 1` policy evaluated on `J_1`): freezing the DP quotes at `t = 0.50` achieves `5.08166` (loss `0.07440`), and the best single freeze time is `t* = 0.53` with `5.08201` (minimum time-invariance loss `0.07406`). Missing time dependence alone therefore accounts for at most about one-third of PPO's `0.225` deficit.
