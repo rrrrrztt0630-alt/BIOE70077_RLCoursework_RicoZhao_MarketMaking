@@ -257,3 +257,29 @@
 - The Performance Difference Lemma identity holds per start inventory `q_0` to max error `1.07e-14` (`gamma = 1`) and `3.61e-15` (`gamma = 0.99`).
 - Roughly 98% of PPO's reward loss sits in the frequently visited core inventory states `|q| <= 3`, and 44.6% (`gamma = 0.99`) occurs in the last 20 decision steps (`t in [0.8, 0.99]`).
 - `static_dp_curve` evaluates the 100 frozen-time slices of the dynamic DP policy (`gamma = 1`, scored on `J_1`). Freezing the DP quotes at `t = 0.50` achieves `5.08166` (loss `0.07440`). The best slice is `t* = 0.53` with `J_1 = 5.08201`, which leaves a gap of `0.07406` to the dynamic DP (`5.15607`). This is the smallest gap among those 100 frozen slices, and therefore an upper bound on the minimum unavoidable loss of any time-invariant inventory policy. A freer static inventory policy could do even better.
+---
+
+## 2026-12-12 to 2026-12-13 — Stage 3 core modules (Modules 1–4) and frozen step-0 calibration
+- After freezing the Stage 3 design in `Plan.md` (`be7e320`), I built and verified the Stage 3 core modules in small commits on the Windows 11 coursework laptop (`Python 3.10.22`, `torch 2.14.1+cpu`, `numpy 1.23.5`, `scipy 1.15.3`, `gym 0.26.2`, `stable-baselines3 1.6.2`):
+  - **Module 1 (`e7bbfb7`):** I used `src/seed_registry.py` and `configs/seed_registry.json` to check for unintended seed overlap. All four arms share the same ten training seeds (`6,000` to `15,000`). I reserved five seeds for calibration initialisations (`22,000,000` to `22,004,000`) and four for probe draws (`23,000,000` to `23,003,000`), all in steps of `1,000`. I reused Stage 2 seed `1,000` for the Arm A parity check.
+  - **Module 2 (`2ec48d8`):** `src/action_maps.py` — bounded spread/centre action map (`u, v -> delta_bid, delta_ask in [0, h]`) and SB3 wrapper for Arms B and D.
+  - **Module 3 (`12d9c94`):** In `src/symmetric_policy.py`, I applied inventory reflection to the actors of Arms C and D. Reversing the inventory swaps the deterministic bid and ask depths and mirrors the distribution of sampled quotes. I kept the critic unconstrained in all four arms.
+  - **Module 4 Commit 1 (`5c4e9ef`):** `src/arm_factory.py` — unified 4-arm factory (Arms A, B, C, D) with exact Arm A parity checks against the committed Stage 2 baseline on seed `1000` (step-0 policy hash `9ccdedd938a8ef00f44e9611c21ac6433b2a97ff24d46b4cdff509fca67d6a00`, 100k-step hash `55d7643bcb8053ac71451a9a67bba0984abbe552e547a334f6ea064ba7817eb8`). All 7 self-tests passed on the laptop with `--require-laptop-hashes`.
+  - **Module 4 Commit 2 (`61e2b70`):** `src/numerical_guards.py` — finite-tensor/loss/gradient guards and checked PPO training wrapper, preserving bit-identical Arm A 100k parity (`55d7643b...`, Adam state `0ae0ee97...`). All 9 self-tests passed on the laptop (`287.2 s`) with `--require-laptop-hashes`.
+  - **Module 4 Commit 3 (`800c00b`):** In `src/calibration.py`, I fitted one set of starting parameters for B and D against A using 64 Gaussian draws at each of 900 states (`k/100` for `k = 0..99`, `q in {-4..4}`) across five initialisations, then rebuilt the policies and checked the five quote statistics on all 1,024 draws per state (including the 64 used for fitting), with runtime, git provenance, schema, and pre-link TOCTOU checks. All 8 self-tests passed on the laptop (`94.0 s`, 0 Python warnings, Windows result fingerprint `6819ef275f187aebac27939eef580ca9930604fc6144e8e9ae60388c79b0f507`).
+
+### Frozen step-0 calibration (`configs/stage3_calibration.json`)
+- Command: `D:\Anaconda3\envs\mbtgym\python.exe -B -m src.calibration --write-config`
+- Runtime and provenance: Windows 11 (`Windows-10-10.0.26300-SP0`), laptop step-0 hash `9ccdedd938a8ef00...`, git `status = ok`, commit `800c00bd3efe7c124d8474d626b03ae927896923`, `clean = true`, runtime `27.9 s`, `created_utc = 2026-12-13T00:49:21Z`.
+- Output file: `configs/stage3_calibration.json` (raw and LF SHA-256 `d4e483328db2c977e6aa39b87ba3990ed253817614796c3e31ff2242c3f534a2`, payload SHA-256 `71c4ae822eb6399b3c9396be69e4b1f96954ce81a19a3d3b11334eb5b96f945c`).
+- Fitted shared parameters (`b_v = 0.0` fixed; Nelder-Mead, 139 evaluations, `converged = true`, no bound hit):
+  - `b_u = -2.8101382281473626` (`-0x1.67b29c0590ef8p+1`, float32 `0xc033d94e`)
+  - `log_std_u = 0.08930286420774669` (`0x1.6dc8d71361e60p-4`, float32 `0x3db6e46c`)
+  - `log_std_v = 0.4434238227118168` (`0x1.c610e503421acp-2`, float32 `0x3ee30873`)
+- Step-0 quote statistics vs Arm A on `all_1024` (tolerance `0.05`, `all_within_tolerance = true`, `confounds = []`):
+  - Arm A reference: `mean_bid = 0.398182`, `mean_ask = 0.399216`, `sd_bid = 0.583028`, `sd_ask = 0.584256`, `correlation = -0.001449`.
+  - Max absolute gap on `all_1024`: Arm B `0.005761`, Arm C `0.000026`, Arm D `0.005757`.
+  - Max absolute gap on `other_960`: Arm B `0.006146`, Arm C `0.000026`, Arm D `0.006141`.
+  - Max absolute gap on `search_64`: Arm B `0.001060`, Arm C `0.000026`, Arm D `0.001098`.
+- All ten target gaps were within tolerance, although `49.99%` of Arm A's sampled bid depths and `49.96%` of its ask depths were exactly zero, compared with none for B or D.
+- Replay check: `0.000e+00` difference; Arms B and D both build cleanly from the frozen file.

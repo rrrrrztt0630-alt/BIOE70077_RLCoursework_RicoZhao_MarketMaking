@@ -1,0 +1,764 @@
+{
+ "all_within_tolerance": true,
+ "calibration": {
+  "b_u": -2.8101382281473626,
+  "b_v": 0.0,
+  "log_std_u": 0.08930286420774669,
+  "log_std_v": 0.4434238227118168
+ },
+ "confounds": [],
+ "created_utc": "2026-12-13T00:49:21Z",
+ "float32_bits": {
+  "b_u": "0xc033d94e",
+  "b_v": "0x00000000",
+  "log_std_u": "0x3db6e46c",
+  "log_std_v": "0x3ee30873"
+ },
+ "git": {
+  "clean": true,
+  "commit": "800c00bd3efe7c124d8474d626b03ae927896923",
+  "reason": null,
+  "status": "ok"
+ },
+ "max_abs_gap": {
+  "B": 0.005761238543118722,
+  "C": 2.595811854338992e-05,
+  "D": 0.0057566531721513076
+ },
+ "measurement": {
+  "deterministic": {
+   "A": {
+    "max": [
+     0.009187063202261925,
+     0.0032363845966756344
+    ],
+    "mean": [
+     0.0012664949925332014,
+     0.0005230303239534098
+    ],
+    "min": [
+     0.0,
+     0.0
+    ]
+   },
+   "B": {
+    "max": [
+     0.26397818326950073,
+     0.26352375745773315
+    ],
+    "mean": [
+     0.26144686218765045,
+     0.26156372731261784
+    ],
+    "min": [
+     0.2593747675418854,
+     0.25958749651908875
+    ]
+   },
+   "C": {
+    "max": [
+     0.004551726393401623,
+     0.004551726393401623
+    ],
+    "mean": [
+     0.0006847676950718172,
+     0.0006847676950718172
+    ],
+    "min": [
+     0.0,
+     0.0
+    ]
+   },
+   "D": {
+    "max": [
+     0.26211968064308167,
+     0.26211968064308167
+    ],
+    "mean": [
+     0.2615041610598564,
+     0.2615041610598564
+    ],
+    "min": [
+     0.2608396112918854,
+     0.2608396112918854
+    ]
+   }
+  },
+  "draw_sets": {
+   "all_1024": {
+    "A": {
+     "counts": {
+      "exact_h": [
+       14,
+       0
+      ],
+      "exact_zero": [
+       2303637,
+       2301972
+      ],
+      "near_bound": [
+       2303654,
+       2301973
+      ]
+     },
+     "exact_h": [
+      3.0381944444444443e-06,
+      0.0
+     ],
+     "exact_zero": [
+      0.4999212239583333,
+      0.4995598958333333
+     ],
+     "near_bound": [
+      0.49992491319444443,
+      0.49956011284722224
+     ],
+     "pairs": 4608000,
+     "statistics": {
+      "correlation": -0.0014486791781911873,
+      "mean_ask": 0.3992164151882109,
+      "mean_bid": 0.3981822298164535,
+      "sd_ask": 0.5842556701668775,
+      "sd_bid": 0.5830280536038835
+     }
+    },
+    "B": {
+     "counts": {
+      "exact_h": [
+       0,
+       0
+      ],
+      "exact_zero": [
+       0,
+       0
+      ],
+      "near_bound": [
+       145,
+       155
+      ]
+     },
+     "exact_h": [
+      0.0,
+      0.0
+     ],
+     "exact_zero": [
+      0.0,
+      0.0
+     ],
+     "gaps": {
+      "correlation": -0.005761238543118722,
+      "mean_ask": -0.0021588827800899657,
+      "mean_bid": -0.0008477848902458951,
+      "sd_ask": -0.004736647309227293,
+      "sd_bid": -0.003300238144074541
+     },
+     "near_bound": [
+      3.146701388888889e-05,
+      3.363715277777778e-05
+     ],
+     "pairs": 4608000,
+     "statistics": {
+      "correlation": -0.007209917721309909,
+      "mean_ask": 0.3970575324081209,
+      "mean_bid": 0.3973344449262076,
+      "sd_ask": 0.5795190228576502,
+      "sd_bid": 0.579727815459809
+     }
+    },
+    "C": {
+     "counts": {
+      "exact_h": [
+       11,
+       0
+      ],
+      "exact_zero": [
+       2303729,
+       2302064
+      ],
+      "near_bound": [
+       2303743,
+       2302067
+      ]
+     },
+     "exact_h": [
+      2.3871527777777777e-06,
+      0.0
+     ],
+     "exact_zero": [
+      0.49994118923611114,
+      0.49957986111111113
+     ],
+     "gaps": {
+      "correlation": 1.1923259545254267e-06,
+      "mean_ask": -2.595811854338992e-05,
+      "mean_bid": 2.560357561243176e-05,
+      "sd_ask": -1.7765686472714926e-05,
+      "sd_bid": 1.8240281599801733e-05
+     },
+     "near_bound": [
+      0.49994422743055555,
+      0.49958051215277777
+     ],
+     "pairs": 4608000,
+     "statistics": {
+      "correlation": -0.0014474868522366619,
+      "mean_ask": 0.3991904570696675,
+      "mean_bid": 0.39820783339206595,
+      "sd_ask": 0.5842379044804048,
+      "sd_bid": 0.5830462938854833
+     }
+    },
+    "D": {
+     "counts": {
+      "exact_h": [
+       0,
+       0
+      ],
+      "exact_zero": [
+       0,
+       0
+      ],
+      "near_bound": [
+       145,
+       155
+      ]
+     },
+     "exact_h": [
+      0.0,
+      0.0
+     ],
+     "exact_zero": [
+      0.0,
+      0.0
+     ],
+     "gaps": {
+      "correlation": -0.0057566531721513076,
+      "mean_ask": -0.0021974083975619396,
+      "mean_bid": -0.0008103167293504465,
+      "sd_ask": -0.004763328325956051,
+      "sd_bid": -0.003274219523661026
+     },
+     "near_bound": [
+      3.146701388888889e-05,
+      3.363715277777778e-05
+     ],
+     "pairs": 4608000,
+     "statistics": {
+      "correlation": -0.007205332350342495,
+      "mean_ask": 0.39701900679064894,
+      "mean_bid": 0.39737191308710307,
+      "sd_ask": 0.5794923418409215,
+      "sd_bid": 0.5797538340802225
+     }
+    }
+   },
+   "other_960": {
+    "A": {
+     "counts": {
+      "exact_h": [
+       14,
+       0
+      ],
+      "exact_zero": [
+       2159161,
+       2157741
+      ],
+      "near_bound": [
+       2159178,
+       2157742
+      ]
+     },
+     "exact_h": [
+      3.2407407407407406e-06,
+      0.0
+     ],
+     "exact_zero": [
+      0.49980578703703704,
+      0.49947708333333335
+     ],
+     "near_bound": [
+      0.4998097222222222,
+      0.49947731481481483
+     ],
+     "pairs": 4320000,
+     "statistics": {
+      "correlation": -0.0010914204434711449,
+      "mean_ask": 0.39937370583497395,
+      "mean_bid": 0.3980636665260146,
+      "sd_ask": 0.5844999242812534,
+      "sd_bid": 0.5828288797824819
+     }
+    },
+    "B": {
+     "counts": {
+      "exact_h": [
+       0,
+       0
+      ],
+      "exact_zero": [
+       0,
+       0
+      ],
+      "near_bound": [
+       140,
+       145
+      ]
+     },
+     "exact_h": [
+      0.0,
+      0.0
+     ],
+     "exact_zero": [
+      0.0,
+      0.0
+     ],
+     "gaps": {
+      "correlation": -0.006146485373315833,
+      "mean_ask": -0.0022944159713737533,
+      "mean_bid": -0.0009131557381508726,
+      "sd_ask": -0.00498058701152948,
+      "sd_bid": -0.003593963454567195
+     },
+     "near_bound": [
+      3.240740740740741e-05,
+      3.3564814814814815e-05
+     ],
+     "pairs": 4320000,
+     "statistics": {
+      "correlation": -0.0072379058167869785,
+      "mean_ask": 0.3970792898636002,
+      "mean_bid": 0.39715051078786373,
+      "sd_ask": 0.5795193372697239,
+      "sd_bid": 0.5792349163279147
+     }
+    },
+    "C": {
+     "counts": {
+      "exact_h": [
+       11,
+       0
+      ],
+      "exact_zero": [
+       2159259,
+       2157821
+      ],
+      "near_bound": [
+       2159273,
+       2157824
+      ]
+     },
+     "exact_h": [
+      2.546296296296296e-06,
+      0.0
+     ],
+     "exact_zero": [
+      0.4998284722222222,
+      0.4994956018518519
+     ],
+     "gaps": {
+      "correlation": 1.0774392827977899e-06,
+      "mean_ask": -2.5966294147306e-05,
+      "mean_bid": 2.559842362259701e-05,
+      "sd_ask": -1.771850317144885e-05,
+      "sd_bid": 1.8172448721487378e-05
+     },
+     "near_bound": [
+      0.49983171296296297,
+      0.49949629629629627
+     ],
+     "pairs": 4320000,
+     "statistics": {
+      "correlation": -0.001090343004188347,
+      "mean_ask": 0.39934773954082664,
+      "mean_bid": 0.3980892649496372,
+      "sd_ask": 0.584482205778082,
+      "sd_bid": 0.5828470522312034
+     }
+    },
+    "D": {
+     "counts": {
+      "exact_h": [
+       0,
+       0
+      ],
+      "exact_zero": [
+       0,
+       0
+      ],
+      "near_bound": [
+       140,
+       145
+      ]
+     },
+     "exact_h": [
+      0.0,
+      0.0
+     ],
+     "exact_zero": [
+      0.0,
+      0.0
+     ],
+     "gaps": {
+      "correlation": -0.006140761895544151,
+      "mean_ask": -0.0023329284505487213,
+      "mean_bid": -0.0008758510215946536,
+      "sd_ask": -0.005007027345732662,
+      "sd_bid": -0.0035687367327229547
+     },
+     "near_bound": [
+      3.240740740740741e-05,
+      3.3564814814814815e-05
+     ],
+     "pairs": 4320000,
+     "statistics": {
+      "correlation": -0.007232182339015296,
+      "mean_ask": 0.3970407773844252,
+      "mean_bid": 0.39718781550441995,
+      "sd_ask": 0.5794928969355208,
+      "sd_bid": 0.5792601430497589
+     }
+    }
+   },
+   "search_64": {
+    "A": {
+     "counts": {
+      "exact_h": [
+       0,
+       0
+      ],
+      "exact_zero": [
+       144476,
+       144231
+      ],
+      "near_bound": [
+       144476,
+       144231
+      ]
+     },
+     "exact_h": [
+      0.0,
+      0.0
+     ],
+     "exact_zero": [
+      0.5016527777777777,
+      0.5008020833333333
+     ],
+     "near_bound": [
+      0.5016527777777777,
+      0.5008020833333333
+     ],
+     "pairs": 288000,
+     "statistics": {
+      "correlation": -0.006801520723988866,
+      "mean_ask": 0.39685705548676464,
+      "mean_bid": 0.3999606791730388,
+      "sd_ask": 0.5805744138343321,
+      "sd_bid": 0.5860046589043998
+     }
+    },
+    "B": {
+     "counts": {
+      "exact_h": [
+       0,
+       0
+      ],
+      "exact_zero": [
+       0,
+       0
+      ],
+      "near_bound": [
+       5,
+       10
+      ]
+     },
+     "exact_h": [
+      0.0,
+      0.0
+     ],
+     "exact_zero": [
+      0.0,
+      0.0
+     ],
+     "gaps": {
+      "correlation": 7.95518247347169e-06,
+      "mean_ask": -0.0001258849108338178,
+      "mean_bid": 0.00013277782832560314,
+      "sd_ask": -0.0010602052024639708,
+      "sd_bid": 0.0010600702861801592
+     },
+     "near_bound": [
+      1.736111111111111e-05,
+      3.472222222222222e-05
+     ],
+     "pairs": 288000,
+     "statistics": {
+      "correlation": -0.006793565541515395,
+      "mean_ask": 0.3967311705759308,
+      "mean_bid": 0.4000934570013644,
+      "sd_ask": 0.5795142086318681,
+      "sd_bid": 0.58706472919058
+     }
+    },
+    "C": {
+     "counts": {
+      "exact_h": [
+       0,
+       0
+      ],
+      "exact_zero": [
+       144470,
+       144243
+      ],
+      "near_bound": [
+       144470,
+       144243
+      ]
+     },
+     "exact_h": [
+      0.0,
+      0.0
+     ],
+     "exact_zero": [
+      0.5016319444444445,
+      0.50084375
+     ],
+     "gaps": {
+      "correlation": 2.918656242200529e-06,
+      "mean_ask": -2.5835484485314808e-05,
+      "mean_bid": 2.5680855460619156e-05,
+      "sd_ask": -1.847822423595158e-05,
+      "sd_bid": 1.9252352115861626e-05
+     },
+     "near_bound": [
+      0.5016319444444445,
+      0.50084375
+     ],
+     "pairs": 288000,
+     "statistics": {
+      "correlation": -0.006798602067746666,
+      "mean_ask": 0.39683122000227933,
+      "mean_bid": 0.3999863600284994,
+      "sd_ask": 0.5805559356100961,
+      "sd_bid": 0.5860239112565157
+     }
+    },
+    "D": {
+     "counts": {
+      "exact_h": [
+       0,
+       0
+      ],
+      "exact_zero": [
+       0,
+       0
+      ],
+      "near_bound": [
+       5,
+       10
+      ]
+     },
+     "exact_h": [
+      0.0,
+      0.0
+     ],
+     "exact_zero": [
+      0.0,
+      0.0
+     ],
+     "gaps": {
+      "correlation": -4.307104639801433e-06,
+      "mean_ask": -0.0001646076027591592,
+      "mean_bid": 0.00017269765431160433,
+      "sd_ask": -0.0010904966239632108,
+      "sd_bid": 0.0010977990535760984
+     },
+     "near_bound": [
+      1.736111111111111e-05,
+      3.472222222222222e-05
+     ],
+     "pairs": 288000,
+     "statistics": {
+      "correlation": -0.006805827828628668,
+      "mean_ask": 0.3966924478840055,
+      "mean_bid": 0.4001333768273504,
+      "sd_ask": 0.5794839172103688,
+      "sd_bid": 0.5871024579579759
+     }
+    }
+   }
+  }
+ },
+ "payload_sha256": "71c4ae822eb6399b3c9396be69e4b1f96954ce81a19a3d3b11334eb5b96f945c",
+ "runtime": {
+  "cpu_count": 24,
+  "fingerprint": {
+   "gym": "0.26.2",
+   "machine": "AMD64",
+   "numpy": "1.23.5",
+   "processor": "Intel64 Family 6 Model 198 Stepping 2, GenuineIntel",
+   "python": "3.10.22",
+   "release": "10",
+   "scipy": "1.15.3",
+   "stable_baselines3": "1.6.2",
+   "system": "Windows",
+   "thread_variables": {
+    "MKL_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1"
+   },
+   "torch": "2.14.1+cpu",
+   "torch_interop_threads": 24,
+   "torch_threads": 1,
+   "version": "10.0.26300"
+  },
+  "platform": "Windows-10-10.0.26300-SP0"
+ },
+ "schema": "stage3_calibration_v2",
+ "search": {
+  "best_finite_objective": 0.001893043469248562,
+  "best_finite_point": {
+   "b_u": -2.8101382281473626,
+   "log_std_u": 0.08930286420774669,
+   "log_std_v": 0.4434238227118168
+  },
+  "converged": true,
+  "evaluations": 139,
+  "iterations": 78,
+  "message": "Optimization terminated successfully.",
+  "objective": 0.001893043469248562,
+  "parameters": {
+   "b_u": -2.8101382281473626,
+   "log_std_u": 0.08930286420774669,
+   "log_std_v": 0.4434238227118168
+  },
+  "result_is_best_finite_point": true,
+  "seconds": 14.884314599999925,
+  "status": 0,
+  "target_search_64": {
+   "correlation": -0.006801520723988866,
+   "mean_ask": 0.39685705548676464,
+   "mean_bid": 0.3999606791730388,
+   "sd_ask": 0.5805744138343321,
+   "sd_bid": 0.5860046589043998
+  },
+  "touched_bounds": []
+ },
+ "source_lf_sha256": {
+  "configs/seed_registry.json": "c26f0250e647d80c195a1c0b67a5be1a3c20235eb8cb0ee68b1ac1882c1945ab",
+  "requirements.txt": "f6624cf5b256f16319e65d39cc5d914390ce3c41eecc7489dd0e898d27b3e74b",
+  "scripts/check_env.py": "e854af190ade162f6831da8146c2d3162a8c21cdb91842f3a6c5f941df9c7d48",
+  "scripts/ppo_train.py": "d472be8e1f0245a7cc6270acd61f7d0c5818946ae7dfcf715589669a6f3b17cb",
+  "src/action_maps.py": "a0e4aaa85f6379707c51553b116f6e2f58ede8b22ad73999b552f139e5dc1917",
+  "src/arm_factory.py": "33f166b47de71a1e0c43247e19f46ba5cf72f11bb5061758b61e3faf88686292",
+  "src/calibration.py": "65c41e63cc7247e930853b2aa0d2457a2b183dc7d9a4df80ced593847456d5c3",
+  "src/seed_registry.py": "86ab7e600a7ddc2e4236b10fc1650eb21c2b3ea1abf2f8658bd61dc746e9071b",
+  "src/symmetric_policy.py": "c4b9b17fd9ca7aa88d40aaa1128e9e4e9b716ba8668dbebce3d533a51bdc20fc"
+ },
+ "spec": {
+  "action": "mean + std * noise in float32",
+  "arms_fitted": [
+   "B",
+   "D"
+  ],
+  "bound_margin": 1e-06,
+  "bounds": [
+   [
+    -8.0,
+    2.0
+   ],
+   [
+    -4.0,
+    2.0
+   ],
+   [
+    -4.0,
+    2.0
+   ]
+  ],
+  "correlation": "Pearson from the pooled moments",
+  "ddof": 0,
+  "decision_draw_set": "all_1024",
+  "draw_sets": {
+   "all_1024": 1024,
+   "other_960": 960,
+   "search_64": 64
+  },
+  "draws_per_state": 1024,
+  "execution_a_c": "clip to [0, h] in float32",
+  "execution_b_d": "execution_quotes of src/action_maps.py",
+  "fixed": {
+   "b_v": 0.0
+  },
+  "gap": "statistic of the arm minus statistic of Arm A",
+  "grid_inventories": [
+   -4,
+   -3,
+   -2,
+   -1,
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "grid_order": "k outer, q inner",
+  "grid_times": "k / 100 for k = 0..99",
+  "h_float32_bits": "0x40935d8e",
+  "initial_simplex_step": 0.1,
+  "initialisation_builder": "build_start_policy of src/arm_factory.py with the role stage3_calibration",
+  "initialisation_role": "stage3_calibration_initialisations",
+  "initialisation_seeds": [
+   22000000,
+   22001000,
+   22002000,
+   22003000,
+   22004000
+  ],
+  "near_bound": 1e-06,
+  "noise": "one CPU torch.Generator per seed, torch.randn float32 of the shape (900, 256, 2), the blocks joined along the draw axis in the order of the seeds",
+  "noise_role": "stage3_probe_sampling",
+  "noise_seeds": [
+   23000000,
+   23001000,
+   23002000,
+   23003000
+  ],
+  "objective": "sum over B and D and the 5 statistics of the squared tolerance-normalised gap (gap / 0.05) ** 2",
+  "objective_agreement": 1e-10,
+  "parameters": [
+   "b_u",
+   "log_std_u",
+   "log_std_v"
+  ],
+  "search_draws": "the first 16 draws of each block of 256",
+  "sensitivity_draws": "the other 960 draws, not unseen data",
+  "shared_by_b_and_d": true,
+  "solver_method": "Nelder-Mead",
+  "solver_options": {
+   "adaptive": false,
+   "fatol": 1e-08,
+   "maxfev": 600,
+   "xatol": 1e-05
+  },
+  "solver_package": "scipy",
+  "solver_version": "1.15.3",
+  "start": [
+   -2.352605511979818,
+   0.0,
+   0.0
+  ],
+  "start_rule": "(logit(0.4 / h), 0, 0)",
+  "states": 900,
+  "statistics": [
+   "mean_bid",
+   "mean_ask",
+   "sd_bid",
+   "sd_ask",
+   "correlation"
+  ],
+  "statistics_dtype": "float64",
+  "tie_tolerance": 1e-12,
+  "tolerance": 0.05,
+  "touched_bounds": "of the returned point only"
+ }
+}
