@@ -283,3 +283,107 @@
   - Max absolute gap on `search_64`: Arm B `0.001060`, Arm C `0.000026`, Arm D `0.001098`.
 - All ten target gaps were within tolerance, although `49.99%` of Arm A's sampled bid depths and `49.96%` of its ask depths were exactly zero, compared with none for B or D.
 - Replay check: `0.000e+00` difference; Arms B and D both build cleanly from the frozen file.
+
+## 2026-12-13 Stage 3 pre-flight gate, run ledger, training worker and orchestrator
+- `1f6ff4e`: I added `scripts/check_stage3.py`, a read-only pre-flight gate that checks the Stage 3 start before
+  the long runs. Its 17 checks cover the environment and the pinned mbt_gym commit, the seed registry, the action
+  maps, the reflection policies, the frozen calibration, the four-arm factory, a short guarded training run, the
+  100,000-step parity of Arm A with Stage 2, the market path and random draws across the arms, saving and
+  reloading, guarded training after a reload, and chunked training. The commit message records 17 of 17 checks
+  passed on Windows 11.
+- `3508f25`: I added the receipt of the gate run on commit `1f6ff4e`,
+  `results/raw/stage3-gate/receipt_1f6ff4e.json`. It records `mode` = `all`, 17 of 17 checks passed,
+  0 warnings and `production_authorised` = `true`.
+- `df8a0fe`: I added `src/run_ledger.py`, the run ledger of the four-arm training batches. It uses only the
+  standard library. It checks the gate receipt, the frozen files, git and mbt_gym, the frozen `batch.json`, the
+  attempt folders and their started and finished records, and it scans a batch to give one verdict per task.
+- `182710e`: I added `src/train_worker.py`, which trains one arm with one seed in one attempt folder and writes
+  `train_ok.json` or `failed.json`, and `scripts/train_arms.py`, the orchestrator that freezes a batch, holds the
+  batch lock and starts the workers. I also added `.gitattributes` with the line `results/raw/** -text`, so git
+  keeps the bytes of the records and checkpoints in `results/raw/` unchanged.
+
+## 2026-12-13 Stage 3 seeds, budget and development evaluation output
+- Budget and seeds: the main Stage 3 batch has 40 runs, 4 arms with the 10 paired training seeds 6000 to 15000,
+  each trained for 10,000,000 steps. Checkpoints are saved at step 0 and then every 1,000,000 steps, so 11 per run.
+- Extension seeds: I do not run the extension seeds 16000 to 20000. The main batch is the 40 runs above. I record
+  this before any Stage 3 return, including the development curves, is looked at, as `Plan.md` asks.
+- Seed roles:
+  - 10,000,000 is the Stage 2 development market (`scripts/check_env.py`). Stage 3 never uses it.
+  - 20,000,000 is the Stage 3 development training seed. The smoke batches and the parallel proof train on it.
+  - 21,000,000 is the market of the Stage 3 development learning curves. It is never used for training.
+  - `scripts/check_stage3.py` already used 21,000,000 as a market for functional checks: the market path check
+    across the four arms, and one deterministic episode of each reloaded model. These checks recorded only whether
+    the arms agreed, counts and finiteness, not the returns of any development episode.
+- The output of the Stage 3 development evaluation (about 35 MB) will be tracked in git.
+
+## 2026-12-14 Stage 3 development evaluation script
+
+- I added `scripts/eval_dev.py` (1,337 lines, SHA-256
+  `945e28698bf8e863000e1f0b7f38962e23da9016d65ea5659b120b2b0c9ff29a`).
+  It evaluates the Stage 3 batches on the development market (seed 21,000,000): the learning curves, the initial
+  quote moments of every seed and the list for Module 6. It replaces the earlier 4,855-line version of the same
+  script (SHA-256 `f5bf418d4f5f37f80e17169c779c55bb8a20fefb71187054c92f020e1275a0d2`), which was never committed.
+- The scientific code is the same as in the earlier version. Only the checks around it are simpler. Before any main
+  development result existed, I decided three things:
+  - The operational rules R3, R7, R8, R11, R12 and R13 of the locked design are amended as listed below. R1, R2, R4,
+    R5, R6, R9 and R10 stay as they were. The scientific protocol, seeds, metrics, thresholds and hypotheses are
+    unchanged.
+  - A main run on a runtime that differs from the pinned versions is refused (exit 2) before any folder is made.
+  - The earlier 4,855-line version is kept outside the repository as the reference, with its SHA-256 above.
+- Amended rules (old rule -> new rule):
+  - R3. Old: other batch locks checked before and after taking the lock; refuse if a `batch.lock` already exists;
+    hold the batch lock with the orchestrator token rules; full-hash scan inside the lock before and after; check
+    the token before publishing; release in `finally`; `verify` is read-only and refuses on an active lock. New: the
+    same checks with the plain batch lock (`with` block), the lock checked once before writing `verification.json`,
+    a check after the release that `batch.lock` and `batch.lock.maint` are gone (never deleted), and `verify`
+    refuses an active lock. The token rules at release and the handling of stale locks are dropped.
+  - R7. Old: gzip with mtime 0 and a fixed internal name; fixed column and row order, UTF-8, LF, 17 significant
+    digits; hashes on the decompressed canonical text; data and config first, `verification.json` last; its digest
+    kept outside it. New: the canonical text, the gzip rules, the exclusive writes and `verification.json` last
+    stay. There is no separate config file; its content is in `verification.json`. The checks of temporary files
+    and the checks after publishing are dropped.
+  - R8. Old: the ledger checks with the raw, Git and mbt_gym checks on; any problem is BLOCKED or refused; batch,
+    accepted attempts and digests re-checked before publishing; the runtime of this run is measured; an off-pin
+    runtime gives DIAGNOSTIC, but a bad source, ZIP, parameter, model or non-finite value stays BLOCKED. New: the
+    ledger checks and the re-check before publishing stay. A main run on an off-pin runtime is refused (exit 2)
+    instead of DIAGNOSTIC; a smoke run on an off-pin runtime stays DIAGNOSTIC.
+  - R11. Old: the counts in `verification.json` follow the real batch size; BLOCKED records the failed stage and
+    what was verified so far; the reverse-order test is separate, marked "not run" when the official run did not do
+    it, with the smoke evidence cited; summaries are recomputed from the per-episode tables every time; training
+    time per run is recorded, with the note that it was measured with parallel workers. New: the real counts, the
+    BLOCKED stage, the reverse-order test in smoke only, the recomputation and the training time stay. The main run
+    names its smoke list with `--smoke BATCH/EVAL` and checks that list once: a finished four-arm DIAGNOSTIC list
+    of the same batch, sources and runtime, with a passed reverse-order check. The smoke list is not searched for
+    automatically.
+  - R12. Old: batch id and eNN fixed before the official evaluation; the first complete eNN on the pinned runtime is
+    official; a replacement only after a BLOCKED technical failure, with the original, the reason and the link kept;
+    never chosen by the curve; its path and digest committed before Module 6. New: the main id defaults to e01, and
+    `--reason` is needed when an earlier main folder exists or the id is not e01. A new main run is refused if an
+    earlier main list is a hand-over list (PASS or PASS_WITH_CONFOUNDS), or cannot be read or contradicts itself. The
+    new list records every earlier main folder with its verdict or "unfinished". The chain of replaced lists is
+    dropped. Recovery after a technical failure is manual and recorded here.
+  - R13. Old: 0 = finished with PASS, PASS_WITH_CONFOUNDS or DIAGNOSTIC; 1 = BLOCKED or an error; 2 = refusal;
+    130 = interrupted; `verify` returns 1 on a BLOCKED or missing output; exit 0 alone never allows the hand-over.
+    New: the same codes 0, 1 and 2, and Ctrl+C returns 1 instead of 130.
+- Other deliberate simplifications:
+  - There is no stale-lock recovery and no `--abandon` command.
+  - Earlier main folders are checked before the run and again after the lock is taken, before the folder is made.
+    The second check at the end of the run and a recursive re-check of earlier evaluations are dropped.
+  - Temporary files of the self-test are not cleaned up by the script itself if it is stopped. A wrong command line
+    gets exit 2 from `argparse` itself.
+  - `verify` does not check the start inventories. They are still checked during the run (common random numbers).
+  - A damaged batch gives BLOCKED (1). An incomplete batch is refused (2).
+- Checks:
+  - `python -B scripts/eval_dev.py --self-test` on the laptop: 38 of 38 checks passed.
+  - Comparison with the earlier version on a stand-in batch of 40 runs and 11 checkpoints, 3 episodes per point,
+    plus the stand-in smoke batch k01. Verdicts, exit codes, the per-episode tables, `curve.csv`, `summary.csv`,
+    `moments.json`, the final model hashes, the grid hashes and the replay differences were identical in three
+    cases: only C flags, main PASS; B or D over the threshold, main PASS_WITH_CONFOUNDS; a failed replay in main,
+    BLOCKED at the stage evaluate. This shows the same results only on these fixed inputs.
+  - Still to do: the same comparison with the real smoke batch k01 on the laptop.
+- Known minor issues, not fixed because they do not change any result:
+  - If Ctrl+C stops the run inside the evaluation, the printed interrupt message can be the older one. The exit
+    code 1 is correct. If `verification.json` was written, it is checked with `verify`.
+  - If another process takes the batch lock in the short time between the first check and the lock, the refusal can
+    return exit 1 instead of 2.
+  - An unexpected error that the script does not catch prints a Python traceback instead of a short message.
