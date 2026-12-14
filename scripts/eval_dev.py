@@ -1022,8 +1022,8 @@ def evaluate(mode, batch_id, eval_id, *, pins, root, reason=None, smoke=None):
                 else:
                     say(f"{VERIFICATION_FILE} already exists and is kept: run verify on it")
             except KeyboardInterrupt:
-                say("interrupted; the lock is released. A folder without verification.json is unfinished: note it in "
-                    "the Lab Notebook (a new run needs a new id and --reason)")
+                say("interrupted; the lock is released. Check the evaluation folder with verify before any new run "
+                    "(a new run needs a new id and --reason)")
     finally:
         code = code if locks_gone(context.batch_root) else EXIT_BLOCKED
     return code
