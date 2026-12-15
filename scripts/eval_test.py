@@ -3,13 +3,15 @@
     python -B scripts/eval_test.py self-test
     python -B scripts/eval_test.py probe
     python -B scripts/eval_test.py freeze --probe p02
-    python -B scripts/eval_test.py run --id t01
+    python -B scripts/eval_test.py run --id t01 [--reason TEXT for a later id after a technical bug]
 
 So far it holds the command line, the loading of one final model, its quote table on the full grid, the exact
-J_1 and J_0.99 of that table (dp_reference), the probe and the freeze. The probe plays every b01 final model and
-the reference policies on the development market 21,000,000, never on a test market. The freeze writes
-configs/stage3_test_freeze.json from a passed probe on the pinned runtime; run comes in the next commit.
-Probe outputs go to results/raw/stage3-test-probe/b01/<probe_id>/, run.json last; an existing folder is refused.
+J_1 and J_0.99 of that table (dp_reference), the probe, the freeze and the run. The probe plays every b01 final
+model and the reference policies on the development market 21,000,000, never on a test market. The freeze writes
+configs/stage3_test_freeze.json from a passed probe on the pinned runtime. The run checks everything against the
+freeze and plays the 84 policy modes on the 10 test markets once.
+Probe outputs go to results/raw/stage3-test-probe/b01/<probe_id>/, test outputs to results/raw/stage3-test/b01/<tNN>/,
+run.json last in each; an existing folder is refused.
 Exit codes: 0 finished, 1 a failed check or an error, 2 a command that is not ready yet.
 """
 
@@ -309,17 +311,18 @@ def inventory_rows(obs, inventory):
     return q.astype(np.int64) + MAX_INVENTORY
 
 
-def play_market(lib, act, label):
-    """Plays the 1,000 episodes of a new probe market once. act(obs, k) gives the depths of step k from the raw
-    observations. Returns the episode values, the reward identity gap, the cash bound hits per episode and step,
-    and hashes of the start inventories, the price path and the market generators at the end."""
+def play_market(lib, act, label, seed=PROBE_MARKET_SEED):
+    """Plays the 1,000 episodes of a new market once (the probe market unless another seed is given). act(obs, k)
+    gives the depths of step k from the raw observations. Returns the episode values, the reward identity gap,
+    the cash bound hits per episode and step, and hashes of the start inventories, the price path and the market
+    generators at the end."""
     index = lib.index
     inventory, clock, cash, price = index.INVENTORY_INDEX, index.TIME_INDEX, index.CASH_INDEX, index.ASSET_PRICE_INDEX
     settings = lib.ppo_train.NOTEBOOK_MARKET
     times = market_times(lib.check_env.TERMINAL_TIME / N_STEPS)
-    market = lib.ppo_train.make_market(PROBE_MARKET_SEED)
+    market = lib.ppo_train.make_market(seed)
     lib.ppo_train.check_market(market)
-    need(lib.factory.market_streams(market) == lib.factory.fresh_streams(PROBE_MARKET_SEED),
+    need(lib.factory.market_streams(market) == lib.factory.fresh_streams(seed),
          f"{label}: the market does not start from the fresh generators of its seed")
     obs = market.reset()
     start = np.array(obs[:, inventory], dtype=np.float64, copy=True)
@@ -349,6 +352,7 @@ def play_market(lib, act, label):
     need(gap <= IDENTITY_TOLERANCE, f"{label}: the reward differs from PnL minus the penalties by {gap!r}")
     return {"start": start, "reward": totals, "pnl": pnl, "mean_abs_inventory": abs_inventory / N_STEPS,
             "abs_terminal_inventory": np.abs(end), "identity_gap": gap, "cash_hits": int(cash_hits.sum()),
+            "cash_hits_by_episode": cash_hits,
             "crn": {"start_inventory": hashlib.sha256(start.tobytes()).hexdigest(), "price_path": prices.hexdigest(),
                     "market_end": worker.market_fingerprint(lib, market)}}
 
@@ -360,9 +364,9 @@ def table_act(lib, table):
     return act
 
 
-def random_act(low, high):
+def random_act(low, high, seed=PROBE_RANDOM_QUOTE_SEED):
     """Depths drawn uniformly from [low, high] for every episode, step and side, from a new generator of their own."""
-    rng = np.random.default_rng(PROBE_RANDOM_QUOTE_SEED)
+    rng = np.random.default_rng(seed)
 
     def act(obs, k):
         return rng.uniform(low, high, size=(eval_dev.N_EPISODES, 2))
@@ -376,13 +380,13 @@ def clip_counts(latent, low, high):
             "ask_below_0": int(below[:, 1].sum()), "ask_above_h": int(above[:, 1].sum())}
 
 
-def sampled_act(lib, model, arm, counts):
+def sampled_act(lib, model, arm, counts, seed=PROBE_NOISE_SEED):
     """Sampled play: a CPU generator of its own, reset for this model and market, gives one (1000, 2) float32
     N(0, 1) block per step. The latent action is mean + std * z of the arm's own Gaussian (after the mirror for
     C and D). A and C clip it to the action bounds as SB3 does, B and D map it once."""
     torch = lib.torch
     generator = torch.Generator(device="cpu")
-    generator.manual_seed(PROBE_NOISE_SEED)
+    generator.manual_seed(seed)
     low, high = model.action_space.low, model.action_space.high
     columns = [lib.index.INVENTORY_INDEX, lib.index.TIME_INDEX]
     model.policy.set_training_mode(False)
@@ -803,6 +807,455 @@ def run_freeze(probe_id, root=ROOT):
     return 0
 
 
+# Test run on the 10 test markets
+
+RUN_SCHEMA = "stage3_test_run"
+TEST_ID_RE = re.compile(r"t(0[1-9]|[1-9][0-9])\Z")
+CORE_LIMIT = 3
+LAST_STEPS = 20
+NEAR_BOUND = eval_dev.NEAR_BOUND
+WEIGHTINGS = ("uniform", "own", "dp")
+SATURATION_RATES = ("sat_sigmoid_u", "sat_tanh_v")
+BOUND_RATES = tuple(f"{side}_{kind}" for side in SIDES for kind in ("near_0", "near_h", "at_0", "at_h"))
+EXACT_RUN_COLUMNS = (("policy_id", "arm", "seed", "J_1", "J_0.99", "dp_gap_J_1", "regret_total", "regret_core",
+                      "regret_core_share", "regret_last_20", "regret_last_20_share", "regret_dp_weighted",
+                      "regret_identity_error")
+                     + tuple(f"{name}_{weighting}" for weighting in WEIGHTINGS
+                             for name in ("abs_S", "abs_C", "spread_share"))
+                     + BOUND_RATES)
+MODEL_COLUMNS = ("policy_id", "arm", "seed", "log_std_0", "log_std_1", "log_std_range", "sd_bid_state_mean",
+                 "sd_ask_state_mean", "sd_bid_pooled", "sd_ask_pooled", "cells_checked") + SATURATION_RATES
+MARKET_COLUMNS = (("market", "market_seed", "policy_id", "mode", "arm", "seed", "episodes", "reward_mean",
+                   "reward_sd", "pnl_mean", "mean_abs_inventory", "abs_terminal_inventory", "identity_max_gap",
+                   "cash_bound_hits") + CLIP_COUNTS + ("decisions_per_side",))
+EPISODE_COLUMNS = ("market", "policy_id", "mode", "episode", "start_inventory", "reward", "pnl",
+                   "mean_abs_inventory", "abs_terminal_inventory", "cash_bound_hits")
+VALIDATION_COLUMNS = ("policy_id", "mode", "episodes", "mc_mean", "exact_start_weighted_J_1", "delta", "se", "z")
+TABLE_COLUMNS = ("policy_id", "k", "q", "bid", "ask")
+
+
+def run_id_problems(test_id, reason, existing):
+    """t01 first; a later id needs a written reason and every earlier folder must still be there; nothing is
+    ever written into an existing folder. A technical bug in the evaluator needs a fix commit, which changes the
+    evaluator SHA-256, so t02 then reads a separate committed file configs/stage3_test_freeze_t02.json that cites
+    the t01 freeze SHA-256, the t01 run.json SHA-256 and the reason; the original freeze and outputs are kept."""
+    match = TEST_ID_RE.match(test_id)
+    if match is None:
+        return [f"the test id {test_id!r} is not tNN"]
+    problems = [f"{test_id} exists already; I never replace a test run"] if test_id in existing else []
+    number = int(test_id[1:])
+    if number > 1:
+        if not (reason or "").strip():
+            problems.append(f"{test_id} is a repeat, so it needs --reason with the technical bug")
+        missing = [f"t{earlier:02d}" for earlier in range(1, number) if f"t{earlier:02d}" not in existing]
+        if missing:
+            problems.append(f"the earlier runs {missing} are missing; earlier folders must be kept")
+    return problems
+
+
+def source_problems(freeze, evaluator_sha, files):
+    """The evaluator and every dependency file must have the frozen hashes, compared in each direction. HEAD is
+    not compared, because committing the freeze file moves it. This is the freeze of t01; the route for a fixed
+    evaluator (a t02 freeze file) is described at run_id_problems and is not coded."""
+    problems = []
+    if freeze.get("evaluator", {}).get("sha256") != evaluator_sha:
+        problems.append(f"{SOURCE_REL} has the SHA-256 {evaluator_sha}, not the frozen evaluator")
+    frozen = freeze.get("source", {}).get("files", {})
+    missing, extra = sorted(set(frozen) - set(files)), sorted(set(files) - set(frozen))
+    changed = sorted(name for name in set(frozen) & set(files) if frozen[name] != files[name])
+    for label, names in (("frozen files not found now", missing), ("files not in the freeze", extra),
+                         ("files changed since the freeze", changed)):
+        if names:
+            problems.append(f"{label}: {names[:5]}")
+    return problems
+
+
+def freeze_input_problems(freeze, handoff_sha, models, runtime):
+    """The hand-off list, the 40 models, the runtime and the run settings must be the frozen ones."""
+    problems = []
+    if handoff_sha != freeze["handoff"]["sha256"] or handoff_sha != HANDOFF_SHA256:
+        problems.append("the e01 list is not the frozen one")
+    if models != freeze["models"]:
+        problems.append("the final models differ from the freeze")
+    if runtime != freeze["runtime"]["fingerprint"] or freeze["runtime"]["on_pin"] is not True:
+        problems.append("the runtime differs from the frozen runtime")
+    if freeze["seeds"]["families"] != test_seeds() or freeze["episodes_per_market"] != eval_dev.N_EPISODES:
+        problems.append("the frozen seeds or episodes are not those of the test")
+    if freeze["policies"]["modes"] != policy_modes([entry["key"] for entry in models]):
+        problems.append("the frozen policy modes are not the 84 modes")
+    return problems
+
+
+def occupancy(policy):
+    """The exact distribution of the inventory at each decision step from the uniform start, shape (100, 201)."""
+    p = dp.uniform_start()
+    rows = []
+    for k in range(N_STEPS):
+        rows.append(p)
+        p = dp.propagate(p, policy["pb"][k], policy["pa"][k])
+    return np.array(rows)
+
+
+def core_columns():
+    return slice(MAX_INVENTORY - CORE_LIMIT, MAX_INVENTORY + CORE_LIMIT + 1)
+
+
+def spread_centre(errors, weights):
+    """S = (e_bid + e_ask) / 2 and C = (e_ask - e_bid) / 2 over the core cells with weights normalised there:
+    E|S|, E|C| and E[S^2] / E[S^2 + C^2] (None when that denominator is 0)."""
+    weights = weights / weights.sum()
+    spread = (errors[..., 0] + errors[..., 1]) / 2
+    centre = (errors[..., 1] - errors[..., 0]) / 2
+    total = float((weights * (spread ** 2 + centre ** 2)).sum())
+    return {"abs_S": float((weights * np.abs(spread)).sum()), "abs_C": float((weights * np.abs(centre)).sum()),
+            "spread_share": float((weights * spread ** 2).sum()) / total if total > 0 else None}
+
+
+def regret_parts(own, gap):
+    """Regret g = V*_1 - Q*_1 summed over the unnormalised occupancy: total, core |q| <= 3 and the last 20 steps,
+    with shares of the total (overlapping parts, never summed; None when the total is 0)."""
+    weighted = own * gap
+    total = float(weighted.sum())
+    core = float(weighted[:, core_columns()].sum())
+    last = float(weighted[N_STEPS - LAST_STEPS:].sum())
+    return {"regret_total": total, "regret_core": core, "regret_core_share": core / total if total != 0 else None,
+            "regret_last_20": last, "regret_last_20_share": last / total if total != 0 else None}
+
+
+def boundary_rates(table, weights):
+    """Exact occupancy share of the core cells whose depth is near (1e-6) or exactly at 0 or h, by side."""
+    weights = weights / weights.sum()
+    upper = float(np.float32(dp.DEPTH_MAX))
+    rates = {}
+    for column, side in enumerate(SIDES):
+        depth = table[:, core_columns(), column]
+        for kind, mask in (("near_0", depth <= NEAR_BOUND), ("near_h", depth >= upper - NEAR_BOUND),
+                           ("at_0", depth == 0.0), ("at_h", depth == upper)):
+            rates[f"{side}_{kind}"] = float(weights[mask].sum())
+    return rates
+
+
+def exact_measures(table, solution, dp_table, dp_occupancy):
+    """Exact J, the DP gap, the regret parts with their identity check, the S/C split and the boundary rates of
+    one depth table against DP gamma 1."""
+    bid, ask = table[:, :, 0], table[:, :, 1]
+    policy = dp.quote_policy(bid, ask)
+    found = table_j(table)
+    own = occupancy(policy)
+    gap = np.array([solution["values"][k] - dp.q_value(solution["outcomes"][k], bid[k], ask[k])
+                    for k in range(N_STEPS)])
+    row = {"J_1": found[1.0], "J_0.99": found[0.99], "dp_gap_J_1": table_j(dp_table)[1.0] - found[1.0]}
+    row.update(regret_parts(own, gap))
+    loss = dp.regret_decomposition(bid, ask, solution)["loss_by_start"]
+    row["regret_identity_error"] = max(abs(row["regret_total"] - row["dp_gap_J_1"]),
+                                       abs(float(np.mean(loss)) - row["regret_total"]))
+    need(row["regret_identity_error"] <= IDENTITY_TOLERANCE,
+         f"the regret total differs from the DP gap by {row['regret_identity_error']!r}")
+    row["regret_dp_weighted"] = float((dp_occupancy * gap).sum())
+    errors = (table - dp_table)[:, core_columns()]
+    for weighting, weights in (("uniform", np.ones(errors.shape[:2])), ("own", own[:, core_columns()]),
+                               ("dp", dp_occupancy[:, core_columns()])):
+        for name, value in spread_centre(errors, weights).items():
+            row[f"{name}_{weighting}"] = value
+    row.update(boundary_rates(table, own[:, core_columns()]))
+    return row, policy
+
+
+def saturation_flags(latent, torch):
+    """In float32, sigmoid(u) is exactly 0 or 1 and |tanh(v)| is exactly 1: the map of Arms B and D has then
+    reached its end in float32 (u, v = the two latent coordinates, last axis). Returns two boolean arrays."""
+    values = torch.from_numpy(np.ascontiguousarray(latent, dtype=np.float32))
+    sigmoid, tanh = torch.sigmoid(values[..., 0]), torch.tanh(values[..., 1])
+    return (((sigmoid == 0.0) | (sigmoid == 1.0)).numpy(), (tanh.abs() == 1.0).numpy())
+
+
+def saturation_rates(lib, model, arm, table32, own):
+    """Float32 sigmoid/tanh saturation of Arms B and D (None for A and C), separate from the executed depths near
+    0 and h. The latent mean is read on the same grid as the quote table, mapped once again to check that it is
+    the table, and the flags are weighted by the own exact occupancy of the 700 core cells, normalised."""
+    if arm not in ("B", "D"):
+        return dict.fromkeys(SATURATION_RATES)
+    latent = lib.action_maps.latent_mean(model, lib.action_maps.physical_grid())
+    need(np.array_equal(lib.action_maps.execution_quotes(latent, lib.action_maps.H), table32),
+         f"Arm {arm}: the latent mean does not map to the quote table")
+    weights = own[:, core_columns()] / own[:, core_columns()].sum()
+    flags = saturation_flags(to_time_major(latent)[:, core_columns()], lib.torch)
+    return {name: float((weights * flag).sum()) for name, flag in zip(SATURATION_RATES, flags)}
+
+
+def spread_sd(lib, model, arm, grid, noise):
+    """The SD of the executed depths per side on the calibration grid (900 states x 1,024 fixed draws): the
+    population SD of each state, averaged with equal weight over the states, and the pooled SD."""
+    quotes, _ = lib.calib.sampled_quotes(model.policy, arm, grid, noise)
+    by_state = quotes.astype(np.float64).std(axis=1).mean(axis=0)
+    pooled = lib.calib.PooledQuotes()
+    pooled.add(quotes)
+    statistics = pooled.statistics()
+    return {"sd_bid_state_mean": float(by_state[0]), "sd_ask_state_mean": float(by_state[1]),
+            "sd_bid_pooled": statistics[2], "sd_ask_pooled": statistics[3]}
+
+
+def latent_log_std(lib, model, grid):
+    """The log standard deviation of the latent Gaussian per coordinate (mean over the calibration grid) and its
+    largest spread over the grid, which is 0 for a state-independent standard deviation."""
+    with lib.torch.no_grad():
+        log_std = lib.torch.log(lib.symmetric.gaussian_of(model.policy, grid).stddev).cpu().numpy()
+    return {"log_std_0": float(log_std[:, 0].mean()), "log_std_1": float(log_std[:, 1].mean()),
+            "log_std_range": float((log_std.max(axis=0) - log_std.min(axis=0)).max())}
+
+
+def table_lines(policy_id, table):
+    """The depth table as rows k, q, bid, ask; float32 depths are written exactly."""
+    lines = []
+    for k in range(N_STEPS):
+        for column in range(N_INVENTORIES):
+            lines.append(f"{policy_id},{k},{column - MAX_INVENTORY},{float(table[k, column, 0])!r},"
+                         f"{float(table[k, column, 1])!r}")
+    return lines
+
+
+def episode_lines(market, policy_id, mode, result):
+    lines = []
+    for episode in range(len(result["reward"])):
+        lines.append(",".join([str(market), policy_id, mode, str(episode), str(int(result["start"][episode])),
+                               repr(float(result["reward"][episode])), repr(float(result["pnl"][episode])),
+                               repr(float(result["mean_abs_inventory"][episode])),
+                               repr(float(result["abs_terminal_inventory"][episode])),
+                               str(int(result["cash_hits_by_episode"][episode]))]))
+    return lines
+
+
+class TestRun:
+    """What the test run collects. The models stay loaded, so each market is played once for all 84 modes."""
+
+    def __init__(self, root, test_id, reason, freeze, freeze_sha):
+        self.root, self.test_id, self.reason = Path(root), test_id, reason
+        self.freeze, self.freeze_sha = freeze, freeze_sha
+        self.out_dir = self.root / freeze["outputs"]["root"] / test_id
+        self.exact, self.models, self.market_rows, self.outputs = [], [], [], []
+        self.policies, self.pooled, self.crn, self.timing, self.summary = {}, {}, {}, {}, {}
+        self.started_utc, self.clock = ledger.utc_now(), time.perf_counter()
+
+    def lap(self, name, started):
+        self.timing[name] = round(self.timing.get(name, 0.0) + time.perf_counter() - started, 3)
+
+    def same_market(self, market, label, result):
+        """Within one market every policy must see the same start inventories, price path and generators."""
+        hashes = self.crn.setdefault(market, {})
+        for name, value in result["crn"].items():
+            need(hashes.setdefault(name, value) == value, f"market {market}, {label}: the {name} hash differs")
+
+    def keep(self, market, seed, policy_id, mode, arm, train_seed, result, counts=None):
+        """One market row, and the episodes kept for the validation over the 10 markets."""
+        row = mc_row(policy_id, mode, arm, train_seed, result, counts=counts)
+        row.update(market=market, market_seed=seed)
+        self.market_rows.append(row)
+        pooled = self.pooled.setdefault((policy_id, mode), {"start": [], "reward": []})
+        pooled["start"].append(result["start"])
+        pooled["reward"].append(result["reward"])
+
+
+def prepare_models(run, lib, records, solution, dp_table, dp_occupancy):
+    """Every final model once: load, table with the frozen grid hash, cell check, exact measures, latent log-std
+    and the executed-depth SDs on the calibration grid."""
+    started = time.perf_counter()
+    grid, noise = lib.calib.calibration_grid(), lib.calib.noise_table()
+    lib.calib.check_inputs(grid, noise)
+    loaded = []
+    for record in records:
+        arm, seed, key = record["arm"], record["seed"], record["key"]
+        model = load_final(lib, run.root, record)
+        table, table32 = quote_table(lib, model, arm, record["final"]["grid_quote_sha256"])
+        cells = cell_check(lib, model, arm, table32)
+        row, policy = exact_measures(table, solution, dp_table, dp_occupancy)
+        run.exact.append(dict(row, policy_id=key, arm=arm, seed=seed))
+        model_row = {"policy_id": key, "arm": arm, "seed": seed, "cells_checked": cells}
+        model_row.update(latent_log_std(lib, model, grid))
+        model_row.update(spread_sd(lib, model, arm, grid, noise))
+        model_row.update(saturation_rates(lib, model, arm, table32, occupancy(policy)))
+        run.models.append(model_row)
+        run.policies[key] = policy
+        loaded.append((record, model, to_time_major(table32), table))
+    run.lap("models_exact", started)
+    return loaded
+
+
+def prepare_baselines(run, solution, dp_table, dp_occupancy):
+    """Exact measures of DP gamma 1, clipped CJ and depth 1, and the exact J of the random quotes."""
+    tables = baseline_tables(solution)
+    for name in ("dp_gamma_1", "cj_clipped", "fixed_1"):
+        row, policy = exact_measures(tables[name], solution, dp_table, dp_occupancy)
+        run.exact.append(dict(row, policy_id=name, arm=None, seed=None))
+        run.policies[name] = policy
+    policy = dp.random_policy(0.0, dp.DEPTH_MAX)
+    found = {gamma: float(dp.uniform_start() @ dp.total_by_start(policy, gamma)) for gamma in GAMMAS}
+    run.exact.append({"policy_id": "random_uniform", "J_1": found[1.0], "J_0.99": found[0.99]})
+    run.policies["random_uniform"] = policy
+    return tables
+
+
+def play_test_market(run, lib, number, loaded, tables):
+    """All 84 modes on test market i in newly created markets; writes episodes_mNN.csv.gz at once."""
+    families = run.freeze["seeds"]["families"]
+    seed = families["stage3_test"][number]
+    noise_seed, quote_seed = families["stage3_sampled_action_noise"][number], families["stage3_random_quotes"][number]
+    lines = [",".join(EPISODE_COLUMNS)]
+    for record, model, table32, _ in loaded:
+        arm, key = record["arm"], record["key"]
+        started = time.perf_counter()
+        result = play_market(lib, table_act(lib, table32), f"{key} deterministic", seed)
+        run.same_market(number, key, result)
+        run.keep(number, seed, key, "deterministic", arm, record["seed"], result)
+        lines += episode_lines(number, key, "deterministic", result)
+        run.lap("deterministic_play", started)
+        started = time.perf_counter()
+        counts = dict.fromkeys(CLIP_COUNTS + ("decisions_per_side",), 0)
+        result = play_market(lib, sampled_act(lib, model, arm, counts, noise_seed), f"{key} sampled", seed)
+        run.same_market(number, key, result)
+        run.keep(number, seed, key, "sampled", arm, record["seed"], result, counts if arm in ("A", "C") else None)
+        lines += episode_lines(number, key, "sampled", result)
+        run.lap("sampled_play", started)
+    started = time.perf_counter()
+    for name, mode in BASELINE_MODES.items():
+        act = random_act(0.0, dp.DEPTH_MAX, quote_seed) if mode == "random" else table_act(lib, tables[name])
+        result = play_market(lib, act, name, seed)
+        run.same_market(number, name, result)
+        run.keep(number, seed, name, mode, None, None, result)
+        lines += episode_lines(number, name, mode, result)
+    run.lap("baseline_play", started)
+    started = time.perf_counter()
+    run.outputs.append(eval_dev.publish_table(run.out_dir, f"episodes_m{number:02d}.csv.gz", "\n".join(lines) + "\n"))
+    run.lap("writing", started)
+
+
+def validation_rows(run):
+    """MC mean over the 10 markets against the start-weighted exact value of the same executed policy, for every
+    deterministic policy and the random quotes (stratified z, report only)."""
+    rows = []
+    for (policy_id, mode), pooled in run.pooled.items():
+        if mode == "sampled":
+            continue
+        start, reward = np.concatenate(pooled["start"]), np.concatenate(pooled["reward"])
+        row = {"policy_id": policy_id, "mode": mode, "episodes": len(reward), "mc_mean": float(reward.mean())}
+        row.update(stratified_check(start, reward, starts_of(run.policies[policy_id])))
+        rows.append(row)
+    return rows
+
+
+def run_summary(run, validation):
+    """The check results of run.json; no contrast or arm comparison."""
+    sampled = [row for row in run.market_rows if row["decisions_per_side"]]
+    clip_rates = {}
+    for row in sampled:
+        rates = clip_rates.setdefault(row["policy_id"], dict.fromkeys(CLIP_COUNTS, 0.0))
+        for name in CLIP_COUNTS:
+            rates[name] += row[name] / row["decisions_per_side"] / N_TEST_MARKETS
+    validation = [row for row in validation if row["z"] is not None]
+    return {"cells_checked": sum(row["cells_checked"] for row in run.models),
+            "identity_max_gap": max(row["identity_max_gap"] for row in run.market_rows),
+            "cash_bound_hits": sum(row["cash_bound_hits"] for row in run.market_rows),
+            "regret_identity_max_error": max(row["regret_identity_error"] for row in run.exact
+                                             if "regret_identity_error" in row),
+            "policy_modes": len(run.pooled), "markets": N_TEST_MARKETS, "market_rows": len(run.market_rows),
+            "episodes": sum(row["episodes"] for row in run.market_rows),
+            "z_max_abs": max(abs(row["z"]) for row in validation), "z_validated": len(validation),
+            "z_to_investigate": [row["policy_id"] for row in validation if abs(row["z"]) > LARGE_Z],
+            "sampled_clip_rates": clip_rates, "market_hashes": {str(key): value for key, value in run.crn.items()}}
+
+
+def read_freeze(root):
+    path = Path(root, FREEZE_REL)
+    need(path.is_file(), f"{FREEZE_REL} is missing; run the freeze first")
+    data = path.read_bytes()
+    freeze = json.loads(data)
+    need(freeze.get("schema") == FREEZE_SCHEMA and freeze.get("version") == 1,
+         f"{FREEZE_REL} is not a freeze record of this script")
+    return freeze, ledger.sha256_bytes(data)
+
+
+def run_test(test_id, reason=None, root=ROOT):
+    """The one evaluation on the test markets. Every check against the freeze comes before the output folder is
+    created; run.json is written last, also when a check fails."""
+    root = Path(root)
+    need(TEST_ID_RE.match(test_id) is not None, f"the test id {test_id!r} is not tNN")
+    freeze, freeze_sha = read_freeze(root)
+    base = root / freeze["outputs"]["root"]
+    existing = {path.name for path in base.iterdir()} if base.is_dir() else set()
+    problems = run_id_problems(test_id, reason, existing)
+    need(not problems, "; ".join(problems))
+    evaluator_sha = ledger.sha256_file_raw(root / SOURCE_REL)
+    lib = eval_dev.load_numeric()
+    source = eval_dev.dependency_record()
+    problems = source_problems(freeze, evaluator_sha, source["files"])
+    if not source["mbt_gym_clean"] or source["mbt_gym_commit"] != freeze["source"]["mbt_gym_commit"]:
+        problems.append("mbt_gym is not clean at the frozen commit")
+    need(not problems, "; ".join(problems))
+    records, handoff_sha = read_handoff(root)
+    models = model_entries(root, records)
+    runtime = eval_dev.measure_runtime(lib)
+    problems = freeze_input_problems(freeze, handoff_sha, models, runtime) + runtime_problems(runtime)
+    problems += test_seed_problems(registry_roles(root))
+    need(not problems, "; ".join(problems[:6]))
+    run = TestRun(root, test_id, reason, freeze, freeze_sha)
+    run.out_dir.mkdir(parents=True, exist_ok=False)
+    status, error = "failed", None
+    try:
+        before = lib.factory.rng_fingerprint()
+        say(f"test {test_id}: {len(records)} final models, {N_TEST_MARKETS} test markets, 84 policy modes")
+        started = time.perf_counter()
+        solution = dp.solve_dp(1.0)
+        dp_table = np.stack([solution["bid"], solution["ask"]], axis=2)
+        dp_occupancy = occupancy(dp.quote_policy(solution["bid"], solution["ask"]))
+        tables = prepare_baselines(run, solution, dp_table, dp_occupancy)
+        run.lap("dp_and_baselines_exact", started)
+        loaded = prepare_models(run, lib, records, solution, dp_table, dp_occupancy)
+        for number in range(N_TEST_MARKETS):
+            play_test_market(run, lib, number, loaded, tables)
+            say(f"  market {number} of {N_TEST_MARKETS - 1} done")
+        need(lib.factory.rng_fingerprint() == before, "the run moved a global random generator")
+        validation = validation_rows(run)
+        run.summary.update(run_summary(run, validation))
+        started = time.perf_counter()
+        table_text = [",".join(TABLE_COLUMNS)]
+        for record, _, _, table in loaded:
+            table_text += table_lines(record["key"], table)
+        for name in ("dp_gamma_1", "cj_clipped", "fixed_1"):
+            table_text += table_lines(name, tables[name])
+        run.outputs.append(eval_dev.publish_table(run.out_dir, "policy_tables.csv.gz", "\n".join(table_text) + "\n"))
+        for name, columns, rows in (("exact.csv", EXACT_RUN_COLUMNS, run.exact),
+                                    ("models.csv", MODEL_COLUMNS, run.models),
+                                    ("markets.csv", MARKET_COLUMNS, run.market_rows),
+                                    ("validation.csv", VALIDATION_COLUMNS, validation)):
+            full = [{**dict.fromkeys(columns), **row} for row in rows]
+            run.outputs.append(eval_dev.publish_table(run.out_dir, name, csv_text(columns, full)))
+        run.lap("writing", started)
+        status = "passed"
+    except CheckError as problem:
+        error = str(problem)
+    except KeyboardInterrupt:
+        status, error = "stopped", "Ctrl+C"
+    except Exception as problem:
+        status, error = "error", f"{type(problem).__name__}: {problem}"
+    run.timing["total"] = round(time.perf_counter() - run.clock, 1)
+    eval_dev.publish_json(run.out_dir, "run.json", {
+        "batch_id": eval_dev.MAIN_BATCH_ID, "checks": run.summary, "error": error,
+        "evaluator": {"path": SOURCE_REL, "sha256": evaluator_sha},
+        "freeze": {"path": FREEZE_REL, "sha256": freeze_sha}, "finished_utc": ledger.utc_now(),
+        "handoff": {"path": HANDOFF_REL, "sha256": handoff_sha}, "on_pin": True, "outputs": run.outputs,
+        "reason": reason, "schema": RUN_SCHEMA, "seeds": freeze["seeds"], "source": source,
+        "started_utc": run.started_utc, "status": status, "test_id": test_id, "timing_seconds": run.timing,
+        "version": 1, "versions": versions(lib, runtime)})
+    say(f"test {test_id} {status} in {run.timing['total']} s" + (f": {error}" if error else ""))
+    if "identity_max_gap" in run.summary:
+        summary = run.summary
+        say(f"  reward identity max gap {summary['identity_max_gap']:.3e}; "
+            f"cash bound hits {summary['cash_bound_hits']}; "
+            f"regret identity max error {summary['regret_identity_max_error']:.3e}")
+        say(f"  cells checked {summary['cells_checked']}; z max {summary['z_max_abs']:.2f} over "
+            f"{summary['z_validated']} policies; |z| > {LARGE_Z:g}: {summary['z_to_investigate'] or 'none'}")
+    return 0 if status == "passed" else 1
+
+
 # Paired contrast across seeds
 
 def paired_contrast(first, second):
@@ -1036,6 +1489,110 @@ def test_statistics_rules(checks):
                   "leaving one of 1..10 out gives means from 5.0 to 6.0")
 
 
+def test_run_pieces(checks):
+    checks.expect(run_id_problems("t01", None, set()) == [], "t01 is the first test run")
+    for test_id, reason, existing, name in (("t1", None, set(), "an id that is not tNN is refused"),
+                                            ("t00", None, set(), "t00 is refused"),
+                                            ("t01", None, {"t01"}, "an existing test folder is refused"),
+                                            ("t02", None, {"t01"}, "a repeat without a reason is refused"),
+                                            ("t02", "bug", set(), "a repeat without the earlier folder is refused")):
+        checks.expect(bool(run_id_problems(test_id, reason, existing)), name)
+    checks.expect(run_id_problems("t02", "a technical bug", {"t01"}) == [], "t02 with a reason after t01 is accepted")
+    entry = {"bytes": 1, "lf_sha256": "e" * 64, "raw_sha256": "e" * 64}
+    files = {SOURCE_REL: entry, "src/a.py": dict(entry, raw_sha256="a" * 64)}
+    freeze = {"evaluator": {"sha256": "e" * 64}, "source": {"files": files}}
+    checks.expect(source_problems(freeze, "e" * 64, dict(files)) == [], "the frozen evaluator and files are accepted")
+    cases = (("f" * 64, files, "another evaluator SHA-256 is refused"),
+             ("e" * 64, {SOURCE_REL: entry}, "a frozen file that is gone is refused"),
+             ("e" * 64, dict(files, **{"src/b.py": entry}), "a file that is not in the freeze is refused"),
+             ("e" * 64, dict(files, **{"src/a.py": entry}), "a changed file is refused"))
+    for sha, now, name in cases:
+        checks.expect(bool(source_problems(freeze, sha, now)), name)
+    with tempfile.TemporaryDirectory() as folder:
+        for test_id, name in (("t01", "a missing freeze file is refused"), ("x01", "a bad test id is refused")):
+            try:
+                run_test(test_id, root=folder)
+                checks.expect(False, name)
+            except CheckError:
+                checks.expect(True, name)
+        Path(folder, FREEZE_REL).parent.mkdir(parents=True)
+        Path(folder, FREEZE_REL).write_text(json.dumps({"schema": FREEZE_SCHEMA, "version": 1,
+                                                        "outputs": {"root": f"{TEST_ROOT_REL}/b01"}}))
+        Path(folder, TEST_ROOT_REL, "b01", "t01").mkdir(parents=True)
+        try:
+            run_test("t01", root=folder)
+            checks.expect(False, "an existing output folder is refused before anything is loaded")
+        except CheckError:
+            checks.expect(True, "an existing output folder is refused before anything is loaded")
+
+
+def test_saturation(checks):
+    import torch
+    toy = np.array([[0.0, 10.0], [-200.0, 0.5], [30.0, -10.0], [10.0, 3.0], [-1.0, -3.0]], dtype=np.float32)
+    sigmoid, tanh = saturation_flags(toy, torch)
+    checks.expect(sigmoid.tolist() == [False, True, True, False, False],
+                  "float32 sigmoid(u) is 0 or 1 for u = -200 and 30 but not for u = 0, 10 and -1")
+    checks.expect(tanh.tolist() == [True, False, True, False, False],
+                  "float32 |tanh(v)| is 1 for v = 10 and -10 but not for v = 0.5, 3 and -3")
+    shaped = saturation_flags(np.zeros((N_STEPS, 7, 2), dtype=np.float32), torch)
+    checks.expect(shaped[0].shape == shaped[1].shape == (N_STEPS, 7) and not shaped[0].any() and not shaped[1].any(),
+                  "the flags keep the grid shape; u = v = 0 saturates nothing")
+    own = np.ones((N_STEPS, N_INVENTORIES))
+    own[:, MAX_INVENTORY - 1] = 3.0
+    weights = own[:, core_columns()] / own[:, core_columns()].sum()
+    flag = np.zeros((N_STEPS, 2 * CORE_LIMIT + 1), dtype=bool)
+    flag[:, CORE_LIMIT - 1] = True
+    checks.expect(abs(float((weights * flag).sum()) - 3 / 9) <= 1e-15,
+                  "the saturation rate is the share of the normalised own occupancy: 3 / 9")
+    checks.expect(saturation_rates(None, None, "A", None, own) == {"sat_sigmoid_u": None, "sat_tanh_v": None},
+                  "Arms A and C have no saturation values (NA)")
+
+
+def test_run_formulas(checks):
+    def close(found, wanted):
+        return all(abs(found[name] - value) <= 1e-12 for name, value in wanted.items())
+    same = np.ones((2, 3, 2))
+    checks.expect(close(spread_centre(same, np.ones((2, 3))), {"abs_S": 1.0, "abs_C": 0.0, "spread_share": 1.0}),
+                  "e_bid = e_ask = 1 gives S = 1, C = 0 and a spread share of 1")
+    opposite = np.stack([-np.ones((2, 3)), np.ones((2, 3))], axis=2)
+    checks.expect(close(spread_centre(opposite, np.ones((2, 3))), {"abs_S": 0.0, "abs_C": 1.0, "spread_share": 0.0}),
+                  "e_bid = -1, e_ask = 1 gives S = 0, C = 1 and a spread share of 0")
+    checks.expect(spread_centre(np.zeros((2, 3, 2)), np.ones((2, 3)))["spread_share"] is None,
+                  "no error gives no spread share (NA)")
+    weights = np.array([[3.0, 1.0]])
+    mixed = np.array([[[2.0, 2.0], [-1.0, 1.0]]])
+    checks.expect(spread_centre(mixed, weights)["abs_S"] == 1.5, "the weights are normalised: 0.75 * 2 + 0.25 * 0")
+    fixed = np.ones((N_STEPS, N_INVENTORIES, 2))
+    own = occupancy(dp.quote_policy(fixed[:, :, 0], fixed[:, :, 1]))
+    checks.expect(own.shape == (N_STEPS, N_INVENTORIES) and np.allclose(own.sum(axis=1), 1.0, atol=1e-12),
+                  "the occupancy from the uniform start has mass 1 at every step")
+    checks.expect(abs(own[0, MAX_INVENTORY] - 1 / 9) <= 1e-15, "step 0 is the uniform start on -4 to 4")
+    gap = np.zeros((N_STEPS, N_INVENTORIES))
+    gap[N_STEPS - 1, MAX_INVENTORY] = 2.0
+    gap[0, MAX_INVENTORY + 4] = 2.0
+    parts = regret_parts(own, gap)
+    checks.expect(abs(parts["regret_total"] - 2.0 * (own[N_STEPS - 1, MAX_INVENTORY] + 1 / 9)) <= 1e-15,
+                  "the regret is the occupancy-weighted gap, not normalised")
+    checks.expect(abs(parts["regret_core"] - 2.0 * own[N_STEPS - 1, MAX_INVENTORY]) <= 1e-15
+                  and parts["regret_core"] == parts["regret_last_20"], "q = 4 is outside the core, k = 99 is late")
+    checks.expect(regret_parts(own, np.zeros_like(gap))["regret_core_share"] is None, "a zero regret gives no share")
+    solution = dp.solve_dp(1.0)
+    dp_table = np.stack([solution["bid"], solution["ask"]], axis=2)
+    dp_own = occupancy(dp.quote_policy(solution["bid"], solution["ask"]))
+    row, _ = exact_measures(fixed, solution, dp_table, dp_own)
+    checks.expect(row["regret_identity_error"] <= 1e-9 and row["regret_total"] > 0,
+                  "depth 1: the regret over the occupancy equals the DP gap of J_1")
+    best, _ = exact_measures(dp_table, solution, dp_table, dp_own)
+    checks.expect(abs(best["regret_total"]) <= 1e-9 and best["spread_share_dp"] is None,
+                  "the DP policy has no regret and no error against itself")
+    table = np.full((N_STEPS, N_INVENTORIES, 2), 2.0)
+    table[:, MAX_INVENTORY, 0] = 0.0
+    table[:, MAX_INVENTORY, 1] = float(np.float32(dp.DEPTH_MAX))
+    rates = boundary_rates(table, np.ones((N_STEPS, 2 * CORE_LIMIT + 1)))
+    checks.expect(abs(rates["bid_at_0"] - 1 / 7) <= 1e-15 and abs(rates["ask_at_h"] - 1 / 7) <= 1e-15
+                  and rates["bid_at_h"] == 0.0, "boundary rates over the 7 core inventories")
+
+
 def run_self_test():
     from scipy import stats
 
@@ -1056,6 +1613,10 @@ def run_self_test():
     say("freeze and statistics rules")
     test_freeze_pieces(checks)
     test_statistics_rules(checks)
+    say("test run refusals and formulas")
+    test_run_pieces(checks)
+    test_run_formulas(checks)
+    test_saturation(checks)
     if checks.failed:
         say(f"self-test FAILED: {len(checks.failed)} of {checks.count} checks")
         return 1
@@ -1064,11 +1625,6 @@ def run_self_test():
 
 
 # Command line
-
-def not_ready(name):
-    say(f"{name} is not implemented yet")
-    return 2
-
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Final evaluation of the Stage 3 arms on the test markets.")
@@ -1079,7 +1635,8 @@ def main(argv=None):
     freeze = commands.add_parser("freeze", help="writes the freeze record before the test run")
     freeze.add_argument("--probe", required=True, help="id pNN of the passed probe on this evaluator")
     run = commands.add_parser("run", help="the one evaluation on the test markets")
-    run.add_argument("--id", required=True, help="evaluation id tNN")
+    run.add_argument("--id", required=True, help="evaluation id tNN, t01 first")
+    run.add_argument("--reason", help="the technical bug that makes a later id necessary")
     args = parser.parse_args(argv)
     try:
         if args.command == "self-test":
@@ -1088,8 +1645,8 @@ def main(argv=None):
             return run_probe(args.id)
         if args.command == "freeze":
             return run_freeze(args.probe)
-        return not_ready(args.command)
-    except CheckError as problem:
+        return run_test(args.id, args.reason)
+    except (CheckError, eval_dev.EvaluationError) as problem:
         say(f"refused: {problem}")
         return 1
     except KeyboardInterrupt:
