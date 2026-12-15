@@ -387,3 +387,72 @@
   - If another process takes the batch lock in the short time between the first check and the lock, the refusal can
     return exit 1 instead of 2.
   - An unexpected error that the script does not catch prints a Python traceback instead of a short message.
+
+## 2026-12-14 to 2026-12-15 Stage 3 training batches and development evaluation
+
+- `1eab668`: I fixed the interrupt message of `scripts/eval_dev.py`. If Ctrl+C stops the run inside the
+  evaluation, the message now says to check the evaluation folder with `verify` before any new run. The earlier
+  message said that the lock is released and that a folder without `verification.json` is unfinished. The file has
+  1,337 lines, SHA-256 `6a7ee7694eccdacd1958b368804f8304eccf6a846ad630cb58bfcd131058e028`.
+- Parity batch p01: Arm A, seed 1,000, 100,000 steps. `batch.json` SHA-256
+  `7cc4e80c77d9bc183b7f3c6f9e60ee240249b1e311935f31a1bd0d9d2b091bb9`. The worker finished with the final parameter
+  hash `55d7643bcb8053ac...`, the same 100,000-step hash as the Stage 2 baseline recorded on 2026-12-12. p01 is the
+  parent batch of b01. The recorded step-0 parameter hash
+  `9ccdedd938a8ef00f44e9611c21ac6433b2a97ff24d46b4cdff509fca67d6a00`, parameter hash at 100,000 steps
+  `55d7643bcb8053ac71451a9a67bba0984abbe552e547a334f6ea064ba7817eb8` and Adam hash at 100,000 steps
+  `0ae0ee973c36f884e3a8bf3c625430470a89f1cff66e1ea528a6f6e1d77468bd` equal the three laptop hashes of the gate that
+  `check-parity` compares.
+- Chunk check: smoke batch k10 (Arms A and D, seed 20,000,000, 1,000,000 steps in chunks of 100,000) `batch.json`
+  SHA-256 `a40d30ebe58c08bfcc0ac8c47d338bc17ec397f44d8758cf81c3c2414a13252d`, and smoke batch k11 (the same, in one
+  chunk of 1,000,000) `batch.json` SHA-256
+  `b8fee810c45293577e790f2005a37d33d2752a1f4c9bbddbd8cc897d85e1efc6`. For Arms A and D, the accepted `train_ok.json`
+  records of k10 and k11 are the same in every field that `check-chunks` compares: the final parameter and Adam
+  hashes, the grid quote hash, the step-0 hashes, the generator and runtime fingerprints, the host, the total steps,
+  and the final step, update and Adam step counts.
+- Parallel proof on seed 20,000,000: wave batch w01 (Arms A, B, C and D trained together) `batch.json` SHA-256
+  `c9547777846edb5d250efc91e38943f9bda26e21a63f5e5372ee6b61d1c7bc6e`, solo batch d01 (Arm D alone) `batch.json`
+  SHA-256 `f6a6e95c85a1b456ff17450e094cb0f1f09caf5b3f3c46e608d95b287625a1aa`. The four wave runs started at
+  21:17:27 UTC and finished between 21:30:09 and 21:34:12 UTC; they trained together for 762 s. The solo Arm D run
+  went from 21:34:52 to 21:48:03 UTC. Arm D was identical in the wave and solo runs across all 11 checkpoints
+  (`identical` = `true` in the parallel qualification stored in the b01 `batch.json`).
+- Smoke batch k01: Arms A, B, C and D, seed 20,000,000, 200,000 steps, checkpoints at 0, 100,000 and 200,000.
+  `batch.json` SHA-256 `102278e92c94b0d997486ad9ae4fa626ce0b8801e3cabc85ab8ef1cdc63cbca0`.
+- Before freezing the main batch b01, I asked for independent opinions on whether to freeze it now, and all of them
+  agreed. I decided to freeze b01 now. The smoke evaluation needs `main/b01/batch.json`, because it records the b01
+  SHA-256 and the official run cites the smoke. So b01 was frozen first, and the smoke evaluation followed. The b01
+  `batch.json` was written at 2026-12-14T22:12:34Z, and the smoke evaluation started at 2026-12-14T22:12:41Z.
+- Main batch b01 frozen: 4 arms, seeds 6000 to 15000, 10,000,000 steps in chunks of 1,000,000, 4 workers,
+  `batch.json` SHA-256 `b8b2a407fe0a47a3fb67955bb8ccdc270644d63a1fafec11362b79841eb5f913`. Its extension decision
+  records `run_extension_seeds` = `false`, recorded at 2026-12-14T21:01:36Z. This time is earlier than the parallel
+  proof because b01 reuses the decision time recorded when its parent batch p01 was frozen.
+- Smoke evaluation `eval_dev.py smoke --batch-id k01 --eval-id e01`: verdict DIAGNOSTIC, exit 0, and `verify`
+  exit 0. The reverse-order check passed. `results/raw/stage3-dev/smoke/k01/e01/verification.json` SHA-256
+  `29682fd3a535be020d999e3eaa25307081e3034662c572d0cd0936ca894c7e76`. This list and the official list b01/e01 were
+  produced by the evaluator at commit `1eab668` (`scripts/eval_dev.py` SHA-256
+  `6a7ee7694eccdacd1958b368804f8304eccf6a846ad630cb58bfcd131058e028`), as the source records show.
+  The `batch.json` files of p01, k01 and b01 record the same head commit `1eab668`.
+- Cross-check on the real smoke batch k01: I compared the committed `scripts/eval_dev.py` with the earlier
+  4,855-line version (SHA-256 `f5bf418d4f5f37f80e17169c779c55bb8a20fefb71187054c92f020e1275a0d2`), which is kept
+  outside the repository. All 12 compared items matched: (1) exit code; (2) verdict; (3) `ready_for_module6`;
+  (4) failed stage; (5) file names; (6) `curve.csv`; (7) the per-episode table `episodes_s20000000.csv.gz`;
+  (8) `moments.json`; (9) `summary.csv`; (10) final paths, ZIP hashes, parameter hashes, grid hash and replay gaps,
+  checked together as one item; (11) `verify` exits 0 for the two versions; (12) the earlier version exits 0.
+  The tables were compared after decompression, with CRLF turned into LF, and
+  `moments.json` was compared as parsed JSON with no keys removed. The earlier version gave
+  DIAGNOSTIC with exit 0. Its `verification.json` in the comparison folder has SHA-256
+  `c1253e3206129bc3684aebda5c3516c2ff8baeaa8f5a5edfcd42dea94a1f6cbe`.
+- Main training `train_arms.py run --mode main --batch-id b01`: 40 runs, 4 arms with the seeds 6000 to 15000, step
+  1000, 10,000,000 steps each, at most 4 workers. It started at 2026-12-14T22:25:22Z, and the last worker exited at
+  2026-12-15T00:51:26Z, about 2 h 26 min. The final line was "batch b01: {'completed': 40}, training_complete True,
+  stopped False". Every worker exited with code 0, and `batch.lock` was released. `index.json` records
+  `{"completed": 40}` and `training_complete` = `true`.
+- Official development evaluation `eval_dev.py run --eval-id e01 --smoke k01/e01`: it started at
+  2026-12-15T01:03:25Z and printed "main batch b01: 40 runs, runtime pinned". For each of the 10 seeds it printed
+  "44 checkpoints evaluated, moments measured" and wrote `episodes_sNNNNN.csv.gz`. The verdict was PASS at
+  01:08:42 UTC, exit code 0, after 317.2 s. `verify --mode main --batch-id b01 --eval-id e01` gave verdict PASS.
+  `results/raw/stage3-dev/main/b01/e01/verification.json` SHA-256
+  `226c7d5cbcd1a64b98fde94f21b7360877cf84c0e723acf642c9d6f43359cde4`. It cites the smoke list k01/e01 and records
+  `ready_for_module6` = `true`. No reward values were looked at.
+- Neither directory is committed yet. I will track `results/raw/stage3-dev/` in Git as planned. I have yet to
+  decide which files from `results/raw/stage3/` to track.
+- Next: the Module 6 final evaluation on the test markets, starting with its design.
