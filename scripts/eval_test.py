@@ -2,12 +2,13 @@
 
     python -B scripts/eval_test.py self-test
     python -B scripts/eval_test.py probe
-    python -B scripts/eval_test.py freeze
+    python -B scripts/eval_test.py freeze --probe p02
     python -B scripts/eval_test.py run --id t01
 
 So far it holds the command line, the loading of one final model, its quote table on the full grid, the exact
-J_1 and J_0.99 of that table (dp_reference) and the probe: every b01 final model and the reference policies on the
-development market 21,000,000, never on a test market. freeze and run come in the next commits.
+J_1 and J_0.99 of that table (dp_reference), the probe and the freeze. The probe plays every b01 final model and
+the reference policies on the development market 21,000,000, never on a test market. The freeze writes
+configs/stage3_test_freeze.json from a passed probe on the pinned runtime; run comes in the next commit.
 Probe outputs go to results/raw/stage3-test-probe/b01/<probe_id>/, run.json last; an existing folder is refused.
 Exit codes: 0 finished, 1 a failed check or an error, 2 a command that is not ready yet.
 """
@@ -20,6 +21,7 @@ import os
 import platform
 import re
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -203,6 +205,8 @@ PROBE_SCHEMA = "stage3_test_probe"
 HANDOFF_REL = "results/raw/stage3-dev/main/b01/e01/verification.json"
 HANDOFF_SCHEMA = "stage3_dev_eval_slim"
 HANDOFF_VERDICT = "PASS"
+# SHA-256 of the e01 list as written on the laptop (Lab Notebook); the freeze accepts no other list.
+HANDOFF_SHA256 = "226c7d5cbcd1a64b98fde94f21b7360877cf84c0e723acf642c9d6f43359cde4"
 ANCHOR_REL = "results/raw/dp-reference/policy_evaluation.csv"
 ANCHOR_POLICIES = ("dp_gamma_1", "cj_clipped")
 ANCHOR_TOLERANCE = 1e-9
@@ -533,6 +537,11 @@ def probe_summary(probe):
             "sampled_clip_rates": clip_rates, "market_hashes": probe.crn}
 
 
+def runtime_problems(runtime):
+    """Differences of the measured runtime from the pinned laptop runtime of the gate."""
+    return ledger._runtime_problems(runtime, ledger.PINS.runtime)
+
+
 def versions(lib, runtime):
     import gym
     import scipy
@@ -557,7 +566,7 @@ def run_probe(probe_id, root=ROOT):
         lib = eval_dev.load_numeric()
         runtime = eval_dev.measure_runtime(lib)
         record = {"handoff": {"path": HANDOFF_REL, "sha256": handoff_sha}, "versions": versions(lib, runtime),
-                  "on_pin": not ledger._runtime_problems(runtime, ledger.PINS.runtime),
+                  "on_pin": not runtime_problems(runtime),
                   "source": eval_dev.dependency_record()}
         before = lib.factory.rng_fingerprint()
         say(f"probe {probe_id}: {len(records)} final models on the development market {PROBE_MARKET_SEED}")
@@ -606,6 +615,194 @@ def report_checks(summary):
             f"{summary['z_validated']} policies; |z| > {LARGE_Z:g}: {summary['z_to_investigate'] or 'none'}")
 
 
+# Freeze before the test run
+
+FREEZE_REL = "configs/stage3_test_freeze.json"
+FREEZE_SCHEMA = "stage3_test_freeze"
+SOURCE_REL = "scripts/eval_test.py"
+DP_SUMMARY_REL = "results/raw/dp-reference/dp_reference_summary.json"
+TEST_ROOT_REL = "results/raw/stage3-test"
+N_TEST_MARKETS = 10
+TEST_SEED_STEP = 10_000
+# The three seed families of the test (Plan.md): market i, its random quotes and its sampled action noise.
+TEST_SEED_FAMILIES = {"stage3_test": 60_000_000, "stage3_random_quotes": 80_000_000,
+                      "stage3_sampled_action_noise": 81_000_000}
+MODEL_MODES = ("deterministic", "sampled")
+BASELINE_MODES = {"random_uniform": "random", "cj_clipped": "deterministic", "dp_gamma_1": "deterministic",
+                  "fixed_1": "deterministic"}
+
+# Contrasts as weights on the arm values of one seed (Plan.md). Only D - A on J_1 is confirmatory.
+CONTRASTS = {
+    "D-A": {"A": -1.0, "D": 1.0},
+    "B-A": {"A": -1.0, "B": 1.0},
+    "C-A": {"A": -1.0, "C": 1.0},
+    "D-B": {"B": -1.0, "D": 1.0},
+    "D-C": {"C": -1.0, "D": 1.0},
+    "bounded_map_effect": {"A": -0.5, "B": 0.5, "C": -0.5, "D": 0.5},
+    "symmetry_effect": {"A": -0.5, "B": -0.5, "C": 0.5, "D": 0.5},
+    "interaction": {"A": 1.0, "B": -1.0, "C": -1.0, "D": 1.0},
+}
+CONFIRMATORY = {"contrast": "D-A", "metric": "J_1"}
+
+
+def test_seeds():
+    """The 30 seeds of the test: family base + 10,000 i for the markets i = 0 to 9."""
+    return {role: [base + TEST_SEED_STEP * i for i in range(N_TEST_MARKETS)]
+            for role, base in TEST_SEED_FAMILIES.items()}
+
+
+def test_seed_problems(roles):
+    """Each family must be exactly its registry role, shared with no other role, and no generator seed of a test
+    market (s to s + 3) may be a random-quote or noise seed."""
+    problems = []
+    for role, seeds in test_seeds().items():
+        entry = roles.get(role)
+        if entry is None:
+            problems.append(f"the registry has no role {role}")
+        elif entry["seeds"] != seeds or entry["shared_with"]:
+            problems.append(f"the registry role {role} is not the seeds {seeds[0]} + 10,000 i or is shared")
+    families = test_seeds()
+    markets = {seed + offset for seed in families["stage3_test"] for offset in range(4)}
+    streams = set(families["stage3_random_quotes"]) | set(families["stage3_sampled_action_noise"])
+    if markets & streams or len(streams) != 2 * N_TEST_MARKETS:
+        problems.append("a market generator seed is also a stream seed, or two streams share a seed")
+    return problems
+
+
+def registry_roles(root):
+    data = json.loads(Path(root, "configs/seed_registry.json").read_text())
+    return {role["role"]: role for role in data["roles"]}
+
+
+def probe_record_problems(run, handoff_sha, files):
+    """The probe must have passed on the pinned runtime with the same hand-off list and the same source files
+    (the evaluator included) that the freeze sees now."""
+    problems = []
+    for name, wanted in (("schema", PROBE_SCHEMA), ("status", "passed"), ("on_pin", True), ("error", None)):
+        if run.get(name) != wanted:
+            problems.append(f"the probe {name} is {run.get(name)!r}, not {wanted!r}")
+    if run.get("handoff", {}).get("sha256") != handoff_sha:
+        problems.append("the probe used another hand-off list")
+    source = run.get("source") or {}
+    if source.get("clean") is not True:
+        problems.append("the probe ran on files that were not committed")
+    probed = source.get("files") or {}
+    if SOURCE_REL not in probed:
+        problems.append(f"the probe record has no hash of {SOURCE_REL}")
+    changed = sorted(name for name, entry in probed.items() if files.get(name) != entry)
+    if changed:
+        problems.append(f"files changed since the probe: {changed[:5]}")
+    return problems
+
+
+def git_problems(root, names):
+    """Read-only git check: every named file is committed and unchanged against HEAD."""
+    state = ledger.git_state(root, sorted(names))
+    if state["status"] != "ok":
+        return [f"git could not check the files, so I do not freeze ({state['reason']})"]
+    return [f"not committed or changed against HEAD: {state['dirty'][:8]}"] if state["dirty"] else []
+
+
+def model_entries(root, records):
+    """The 40 final models as the freeze records them, after their ZIP and last checkpoint bytes are checked."""
+    entries = []
+    for record in records:
+        entry, final = final_entry(record), record["final"]
+        eval_dev.checked_bytes(repo_path(root, final["model_final_path"]), entry)
+        eval_dev.checked_bytes(repo_path(root, final["last_checkpoint_path"]), entry)
+        entries.append({"adam_hash": final["adam_hash"], "arm": record["arm"], "bytes": final["bytes"],
+                        "grid_quote_sha256": final["grid_quote_sha256"], "key": record["key"],
+                        "last_checkpoint_path": final["last_checkpoint_path"],
+                        "model_final_path": final["model_final_path"],
+                        "model_final_sha256": final["model_final_sha256"], "param_hash": final["param_hash"],
+                        "seed": record["seed"], "timesteps": final["timesteps"]})
+    return entries
+
+
+def policy_modes(keys):
+    """The 84 policy modes of the test: every model deterministic and sampled, then the four reference policies."""
+    modes = [{"policy_id": key, "mode": mode} for key in keys for mode in MODEL_MODES]
+    return modes + [{"policy_id": name, "mode": mode} for name, mode in BASELINE_MODES.items()]
+
+
+def dp_settings(root):
+    """The market of dp_reference as its summary records it, checked against the constants of dp_reference."""
+    path = Path(root, DP_SUMMARY_REL)
+    market = json.loads(path.read_text())["market"]
+    constants = {"alpha": dp.TERMINAL_PENALTY, "arrival_rate": dp.ARRIVAL_RATE, "depth_max": dp.DEPTH_MAX,
+                 "dt": dp.DT, "fill_exponent": dp.FILL_EXPONENT, "max_inventory": dp.MAX_INVENTORY,
+                 "n_steps": dp.N_STEPS, "phi": dp.PER_STEP_PENALTY, "start_inventories": dp.START_INVENTORIES,
+                 "terminal_time": dp.TERMINAL_TIME}
+    need(market == constants, f"{DP_SUMMARY_REL} does not record the constants of dp_reference")
+    return {"market": market, "volatility": dp.VOLATILITY, "gammas": list(GAMMAS), "mbt_gym_commit": dp.MBT_GYM_COMMIT,
+            "summary": {"path": DP_SUMMARY_REL, "sha256": ledger.sha256_file_raw(path)},
+            "anchor": {"path": ANCHOR_REL, "sha256": ledger.sha256_file_raw(Path(root, ANCHOR_REL)),
+                       "policies": list(ANCHOR_POLICIES), "tolerance": ANCHOR_TOLERANCE}}
+
+
+def statistics_rules():
+    return {"unit": "training seed", "seeds": N_SEEDS, "t_value": T_95_DF9, "degrees_of_freedom": N_SEEDS - 1,
+            "interval": "mean +/- t * SD / sqrt(10) of the per-seed contrasts, SD with n - 1",
+            "contrasts": CONTRASTS, "confirmatory": CONFIRMATORY,
+            "decision": {"low > 0": "supported", "high < 0": "contradicted", "else": "inconclusive"},
+            "leave_one_out": "range of the contrast means when one seed pair is left out at a time",
+            "other_contrasts": "descriptive, nominal 95% intervals, no multiplicity adjustment"}
+
+
+def run_freeze(probe_id, root=ROOT):
+    """Writes configs/stage3_test_freeze.json once. Every check comes before the write; an existing file is refused."""
+    root = Path(root)
+    target = root / FREEZE_REL
+    need(not target.exists(), f"{FREEZE_REL} exists already; I never replace a freeze")
+    need(PROBE_ID_RE.match(probe_id) is not None, f"the probe id {probe_id!r} is not pNN")
+    records, handoff_sha = read_handoff(root)
+    need(handoff_sha == HANDOFF_SHA256, f"the e01 list has the SHA-256 {handoff_sha}, not the laptop list")
+    run_path = root / PROBE_ROOT_REL / eval_dev.MAIN_BATCH_ID / probe_id / "run.json"
+    need(run_path.is_file(), f"there is no probe {probe_id}")
+    run_bytes = run_path.read_bytes()
+    lib = eval_dev.load_numeric()
+    source = eval_dev.dependency_record()
+    problems = probe_record_problems(json.loads(run_bytes), handoff_sha, source["files"])
+    names = set(source["files"]) | set(ledger.PINS.required_files) | {ANCHOR_REL, DP_SUMMARY_REL}
+    problems += git_problems(root, names)
+    if not source["mbt_gym_clean"] or source["mbt_gym_commit"] != ledger.PINS.mbt_gym_commit:
+        problems.append("mbt_gym is not clean at the pinned commit")
+    problems += test_seed_problems(registry_roles(root)) + seed_problems(root)
+    need(not problems, "; ".join(problems))
+    models = model_entries(root, records)
+    runtime = eval_dev.measure_runtime(lib)
+    off_pin = runtime_problems(runtime)
+    need(not off_pin, "the runtime is not the pinned laptop runtime: " + "; ".join(off_pin[:3]))
+    keys = [entry["key"] for entry in models]
+    freeze = {
+        "schema": FREEZE_SCHEMA, "version": 1, "created_utc": ledger.utc_now(),
+        "evaluator": {"path": SOURCE_REL, "sha256": source["files"][SOURCE_REL]["raw_sha256"],
+                      "lf_sha256": source["files"][SOURCE_REL]["lf_sha256"]},
+        "source": source,
+        "handoff": {"path": HANDOFF_REL, "sha256": handoff_sha, "records": len(records)},
+        "models": models,
+        "probe": {"id": probe_id, "path": run_path.relative_to(root).as_posix(),
+                  "run_json_sha256": ledger.sha256_bytes(run_bytes), "status": "passed", "on_pin": True},
+        "runtime": {"fingerprint": runtime, "on_pin": True, "versions": versions(lib, runtime)},
+        "seeds": {"families": test_seeds(), "step": TEST_SEED_STEP, "markets": N_TEST_MARKETS,
+                  "market_rule": "a market with the seed s uses the generator seeds s to s + 3"},
+        "episodes_per_market": eval_dev.N_EPISODES,
+        "policies": {"modes": policy_modes(keys), "count": 2 * len(keys) + len(BASELINE_MODES),
+                     "episodes_per_mode": eval_dev.N_EPISODES * N_TEST_MARKETS},
+        "statistics": statistics_rules(),
+        "dp_reference": dp_settings(root),
+        "outputs": {"root": f"{TEST_ROOT_REL}/{eval_dev.MAIN_BATCH_ID}", "first_id": "t01",
+                    "rerun": "tNN + 1 only for a technical bug, with a written reason; earlier folders are kept"},
+    }
+    need(freeze["policies"]["count"] == 84, f"the freeze lists {freeze['policies']['count']} policy modes, not 84")
+    sha = ledger.write_json_exclusive(target, freeze)
+    say(f"freeze written: {FREEZE_REL}")
+    say(f"  {len(models)} models, {freeze['policies']['count']} policy modes, probe {probe_id}, "
+        f"evaluator {freeze['evaluator']['sha256'][:12]}")
+    say(f"  SHA-256 {sha} (record it in the Lab Notebook)")
+    return 0
+
+
 # Paired contrast across seeds
 
 def paired_contrast(first, second):
@@ -618,6 +815,22 @@ def paired_contrast(first, second):
     sd = math.sqrt(sum((value - centre) ** 2 for value in differences) / (N_SEEDS - 1))
     half = T_95_DF9 * sd / math.sqrt(N_SEEDS)
     return {"mean": centre, "sd": sd, "low": centre - half, "high": centre + half, "seeds": N_SEEDS}
+
+
+def decision(low, high):
+    """The rule of the confirmatory contrast: the whole interval above 0, below 0, or containing 0."""
+    if low > 0:
+        return "supported"
+    if high < 0:
+        return "contradicted"
+    return "inconclusive"
+
+
+def leave_one_out_range(differences):
+    """The smallest and largest mean of the per-seed contrasts when one seed is left out at a time."""
+    total, n = sum(differences.values()), len(differences)
+    means = [(total - value) / (n - 1) for value in differences.values()]
+    return min(means), max(means)
 
 
 # Self-test on hand-made cases (no test seed, no batch outputs)
@@ -775,6 +988,54 @@ def test_handoff(checks):
     checks.expect(seed_problems(ROOT) == [], "the probe seeds are registered and are no test seeds")
 
 
+def test_freeze_pieces(checks):
+    files = {SOURCE_REL: {"bytes": 1, "lf_sha256": "e" * 64, "raw_sha256": "e" * 64}}
+    run = {"schema": PROBE_SCHEMA, "status": "passed", "on_pin": True, "error": None,
+           "handoff": {"sha256": HANDOFF_SHA256}, "source": {"clean": True, "files": dict(files)}}
+    checks.expect(probe_record_problems(run, HANDOFF_SHA256, files) == [], "a passed probe on the pin is accepted")
+    cases = ((dict(run, status="failed"), "a failed probe is refused"),
+             (dict(run, on_pin=False), "a probe off the pinned runtime is refused"),
+             (dict(run, handoff={"sha256": "0" * 64}), "a probe with another hand-off list is refused"),
+             (dict(run, source={"clean": False, "files": dict(files)}), "a probe on uncommitted files is refused"))
+    for changed, name in cases:
+        checks.expect(bool(probe_record_problems(changed, HANDOFF_SHA256, files)), name)
+    newer = {SOURCE_REL: dict(files[SOURCE_REL], raw_sha256="f" * 64)}
+    checks.expect(bool(probe_record_problems(run, HANDOFF_SHA256, newer)), "a probe of another evaluator is refused")
+    roles = registry_roles(ROOT)
+    checks.expect(test_seed_problems(roles) == [], "the 30 test seeds are their registry roles")
+    wrong = dict(roles, stage3_test=dict(roles["stage3_test"], seeds=roles["stage3_test"]["seeds"][:9] + [1]))
+    checks.expect(bool(test_seed_problems(wrong)), "a test role with another seed is refused")
+    shared = dict(roles, stage3_random_quotes=dict(roles["stage3_random_quotes"], shared_with=["stage3_test"]))
+    checks.expect(bool(test_seed_problems(shared)), "a shared test role is refused")
+    modes = policy_modes([ledger.task_key(seed, arm) for seed in ledger.MAIN_SEEDS for arm in ledger.ARMS])
+    checks.expect(len(modes) == 84 and len({(m["policy_id"], m["mode"]) for m in modes}) == 84,
+                  "40 models x 2 modes + 4 reference policies = 84 distinct modes")
+    with tempfile.TemporaryDirectory() as folder:
+        Path(folder, FREEZE_REL).parent.mkdir(parents=True)
+        Path(folder, FREEZE_REL).write_text("{}\n")
+        try:
+            run_freeze("p01", root=folder)
+            checks.expect(False, "an existing freeze file is refused")
+        except CheckError:
+            checks.expect(True, "an existing freeze file is refused")
+
+
+def test_statistics_rules(checks):
+    sums = {name: sum(weights.values()) for name, weights in CONTRASTS.items()}
+    checks.expect(all(abs(value) <= 1e-12 for value in sums.values()), "every contrast has weights that sum to 0")
+    arms = {"A": 1.0, "B": 2.0, "C": 4.0, "D": 8.0}
+    value = {name: sum(weight * arms[arm] for arm, weight in weights.items()) for name, weights in CONTRASTS.items()}
+    checks.expect(value["interaction"] == (8.0 - 2.0) - (4.0 - 1.0), "interaction = (D - B) - (C - A)")
+    checks.expect(value["bounded_map_effect"] == 0.5 * ((2.0 - 1.0) + (8.0 - 4.0)),
+                  "bounded map effect = 1/2 [(B - A) + (D - C)]")
+    checks.expect(value["symmetry_effect"] == 0.5 * ((4.0 - 1.0) + (8.0 - 2.0)),
+                  "symmetry effect = 1/2 [(C - A) + (D - B)]")
+    checks.expect((decision(0.1, 0.5), decision(-0.5, -0.1), decision(-0.1, 0.1)) ==
+                  ("supported", "contradicted", "inconclusive"), "interval above, below and containing 0")
+    checks.expect(leave_one_out_range({seed: float(seed + 1) for seed in range(10)}) == (5.0, 6.0),
+                  "leaving one of 1..10 out gives means from 5.0 to 6.0")
+
+
 def run_self_test():
     from scipy import stats
 
@@ -792,6 +1053,9 @@ def run_self_test():
     test_handoff(checks)
     say("probe formulas")
     test_stratified(checks)
+    say("freeze and statistics rules")
+    test_freeze_pieces(checks)
+    test_statistics_rules(checks)
     if checks.failed:
         say(f"self-test FAILED: {len(checks.failed)} of {checks.count} checks")
         return 1
@@ -812,7 +1076,8 @@ def main(argv=None):
     commands.add_parser("self-test", help="hand-made checks, no test market and no batch outputs")
     probe = commands.add_parser("probe", help="checks on the b01 final models on the development market")
     probe.add_argument("--id", default="p01", help="probe id pNN (default p01)")
-    commands.add_parser("freeze", help="writes the freeze record before the test run")
+    freeze = commands.add_parser("freeze", help="writes the freeze record before the test run")
+    freeze.add_argument("--probe", required=True, help="id pNN of the passed probe on this evaluator")
     run = commands.add_parser("run", help="the one evaluation on the test markets")
     run.add_argument("--id", required=True, help="evaluation id tNN")
     args = parser.parse_args(argv)
@@ -821,6 +1086,8 @@ def main(argv=None):
             return run_self_test()
         if args.command == "probe":
             return run_probe(args.id)
+        if args.command == "freeze":
+            return run_freeze(args.probe)
         return not_ready(args.command)
     except CheckError as problem:
         say(f"refused: {problem}")
