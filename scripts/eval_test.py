@@ -5,15 +5,22 @@
     python -B scripts/eval_test.py freeze
     python -B scripts/eval_test.py run --id t01
 
-This first part holds the command line, the loading of one final model, its quote table on the full grid and
-the exact J_1 and J_0.99 of that table (dp_reference). probe, freeze and run come in the next commits.
+So far it holds the command line, the loading of one final model, its quote table on the full grid, the exact
+J_1 and J_0.99 of that table (dp_reference) and the probe: every b01 final model and the reference policies on the
+development market 21,000,000, never on a test market. freeze and run come in the next commits.
+Probe outputs go to results/raw/stage3-test-probe/b01/<probe_id>/, run.json last; an existing folder is refused.
 Exit codes: 0 finished, 1 a failed check or an error, 2 a command that is not ready yet.
 """
 
 import argparse
+import hashlib
+import json
 import math
 import os
+import platform
+import re
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,6 +42,7 @@ import numpy as np  # noqa: E402
 import scripts.dp_reference as dp  # noqa: E402
 import scripts.eval_dev as eval_dev  # noqa: E402
 import src.run_ledger as ledger  # noqa: E402
+import src.train_worker as worker  # noqa: E402
 
 N_STEPS = dp.N_STEPS
 N_INVENTORIES = dp.N_STATES
@@ -171,9 +179,10 @@ def table_j(table):
     return exact_j(table[:, :, 0], table[:, :, 1])
 
 
-def dp_baseline_j1():
-    """J_1 of the DP policy for gamma = 1, the yardstick of the gap."""
-    solution = dp.solve_dp(1.0)
+def dp_baseline_j1(solution=None):
+    """J_1 of the DP policy for gamma = 1, the yardstick of the gap. A solution of solve_dp(1.0) can be passed in,
+    so the DP is solved only once."""
+    solution = dp.solve_dp(1.0) if solution is None else solution
     return exact_j(solution["bid"], solution["ask"])[1.0]
 
 
@@ -184,6 +193,417 @@ def evaluate_model(lib, root, record):
     table, table32 = quote_table(lib, model, arm, record["final"]["grid_quote_sha256"])
     cells = cell_check(lib, model, arm, table32)
     return {"arm": arm, "seed": record["seed"], "cells_checked": cells, "J": table_j(table)}
+
+
+# Probe on the development market
+
+PROBE_ROOT_REL = "results/raw/stage3-test-probe"
+PROBE_ID_RE = re.compile(r"p(0[1-9]|[1-9][0-9])\Z")
+PROBE_SCHEMA = "stage3_test_probe"
+HANDOFF_REL = "results/raw/stage3-dev/main/b01/e01/verification.json"
+HANDOFF_SCHEMA = "stage3_dev_eval_slim"
+HANDOFF_VERDICT = "PASS"
+ANCHOR_REL = "results/raw/dp-reference/policy_evaluation.csv"
+ANCHOR_POLICIES = ("dp_gamma_1", "cj_clipped")
+ANCHOR_TOLERANCE = 1e-9
+REPLAY_TOLERANCE = eval_dev.REPLAY_TOLERANCE
+IDENTITY_TOLERANCE = eval_dev.IDENTITY_TOLERANCE
+LARGE_Z = 3.0
+
+# The probe market is the development curve market of eval_dev. The sampled actions use the first seed of the
+# registered Stage 3 probe draws (the noise seeds of calibration.py, also behind the moment probe of eval_dev),
+# and the random quotes use the registered probe stream of random quotes. None of them is a test seed.
+PROBE_MARKET_SEED = ledger.DEV_CURVE_SEED
+PROBE_NOISE_SEED = 23_000_000
+PROBE_RANDOM_QUOTE_SEED = 50_100_000
+SEED_ROLES = {PROBE_MARKET_SEED: "stage3_development", PROBE_NOISE_SEED: "stage3_probe_sampling",
+              PROBE_RANDOM_QUOTE_SEED: "stage2_probe_random_quotes"}
+TEST_ROLES = ("stage3_test", "stage3_random_quotes", "stage3_sampled_action_noise")
+
+BASELINES = ("dp_gamma_1", "cj_clipped", "fixed_1", "random_uniform")
+CLIP_COUNTS = ("bid_below_0", "bid_above_h", "ask_below_0", "ask_above_h")
+EXACT_COLUMNS = ("policy_id", "arm", "seed", "J_1", "J_0.99")
+MC_COLUMNS = ("policy_id", "mode", "arm", "seed", "episodes", "reward_mean", "reward_sd", "pnl_mean",
+              "mean_abs_inventory", "abs_terminal_inventory", "identity_max_gap", "cash_bound_hits",
+              "exact_start_weighted_J_1", "delta", "se", "z") + CLIP_COUNTS + ("decisions_per_side",)
+CHECK_COLUMNS = ("policy_id", "arm", "seed", "cells_checked", "replay_max_abs_difference")
+
+
+def handoff_problems(data):
+    """The e01 list must be the passed main evaluation of b01 with one complete record per arm and seed, each
+    with a final model of 10,000,000 steps."""
+    problems = []
+    for name, wanted in (("schema", HANDOFF_SCHEMA), ("verdict", HANDOFF_VERDICT), ("ready_for_module6", True),
+                         ("mode", "main"), ("batch_id", eval_dev.MAIN_BATCH_ID), ("eval_id", "e01")):
+        if data.get(name) != wanted:
+            problems.append(f"{name} is {data.get(name)!r}, not {wanted!r}")
+    records = data.get("records") or []
+    expected = {(arm, seed) for arm in ledger.ARMS for seed in ledger.MAIN_SEEDS}
+    found = [(record.get("arm"), record.get("seed")) for record in records]
+    if len(found) != len(expected) or set(found) != expected:
+        problems.append(f"the list has {len(found)} records, not one for each of the {len(expected)} arm and seed "
+                        "pairs")
+    for record in records:
+        key = ledger.task_key(record.get("seed", 0), record.get("arm", "?"))
+        if record.get("key") != key or record.get("complete") is not True:
+            problems.append(f"{key}: the record is not complete or has another key")
+        elif record["final"].get("timesteps") != ledger.MAIN_TOTAL_TIMESTEPS:
+            problems.append(f"{key}: the final model has {record['final'].get('timesteps')!r} steps")
+    return problems
+
+
+def read_handoff(root):
+    """Reads and checks the e01 hand-off list. Returns its records in seed and arm order and its SHA-256."""
+    data = Path(root, HANDOFF_REL).read_bytes()
+    listing = json.loads(data)
+    problems = handoff_problems(listing)
+    need(not problems, "the e01 hand-off list: " + "; ".join(problems[:5]))
+    records = sorted(listing["records"], key=lambda record: (record["seed"], record["arm"]))
+    return records, ledger.sha256_bytes(data)
+
+
+def seed_problems(root):
+    """The three probe seeds must belong to their registered roles, and no generator seed of the probe may be a
+    seed of the Stage 3 test, its random quotes or its sampled action noise."""
+    roles = {role["role"]: role for role in json.loads(Path(root, "configs/seed_registry.json").read_text())["roles"]}
+    problems = [f"{seed} is not a seed of the role {name}" for seed, name in SEED_ROLES.items()
+                if seed not in roles[name]["seeds"]]
+    market = set(PROBE_MARKET_SEED + offset for offset in range(4))
+    used = market | {PROBE_NOISE_SEED, PROBE_RANDOM_QUOTE_SEED}
+    for name in TEST_ROLES:
+        shared = used & set(roles[name].get("generator_seeds", roles[name]["seeds"]))
+        if shared:
+            problems.append(f"the probe would use the test seeds {sorted(shared)} of {name}")
+    return problems
+
+
+def baseline_tables(solution):
+    """The reference policies as depth tables [k, q + 100, side]: DP gamma 1, CJ clipped to [0, h] as in
+    dp_reference, and depth 1 on each side."""
+    cj = np.clip(dp.cj_quotes(dp.decision_times()), 0.0, dp.DEPTH_MAX)
+    return {"dp_gamma_1": np.stack([solution["bid"], solution["ask"]], axis=2), "cj_clipped": cj,
+            "fixed_1": np.ones((N_STEPS, N_INVENTORIES, 2))}
+
+
+def anchor_errors(root, tables):
+    """J_1 from the uniform start of DP gamma 1 and clipped CJ against the stored Stage 2 values."""
+    stored = {row["policy_id"]: float(row["J_1_uniform_start"]) for row in dp.read_csv_rows(Path(root, ANCHOR_REL))}
+    errors = {}
+    for name in ANCHOR_POLICIES:
+        found = table_j(tables[name])[1.0]
+        errors[name] = {"stored": stored[name], "computed": found, "abs_error": abs(found - stored[name])}
+        need(errors[name]["abs_error"] <= ANCHOR_TOLERANCE,
+             f"{name}: J_1 differs from {ANCHOR_REL} by {errors[name]['abs_error']!r}")
+    return errors
+
+
+def inventory_rows(obs, inventory):
+    """The row index q + 100 of each episode; the inventory must be a whole number inside the grid."""
+    q = obs[:, inventory]
+    need(bool(np.all(q == np.round(q))) and bool(np.all(np.abs(q) <= MAX_INVENTORY)),
+         "an inventory is not a whole number between -100 and 100")
+    return q.astype(np.int64) + MAX_INVENTORY
+
+
+def play_market(lib, act, label):
+    """Plays the 1,000 episodes of a new probe market once. act(obs, k) gives the depths of step k from the raw
+    observations. Returns the episode values, the reward identity gap, the cash bound hits per episode and step,
+    and hashes of the start inventories, the price path and the market generators at the end."""
+    index = lib.index
+    inventory, clock, cash, price = index.INVENTORY_INDEX, index.TIME_INDEX, index.CASH_INDEX, index.ASSET_PRICE_INDEX
+    settings = lib.ppo_train.NOTEBOOK_MARKET
+    times = market_times(lib.check_env.TERMINAL_TIME / N_STEPS)
+    market = lib.ppo_train.make_market(PROBE_MARKET_SEED)
+    lib.ppo_train.check_market(market)
+    need(lib.factory.market_streams(market) == lib.factory.fresh_streams(PROBE_MARKET_SEED),
+         f"{label}: the market does not start from the fresh generators of its seed")
+    obs = market.reset()
+    start = np.array(obs[:, inventory], dtype=np.float64, copy=True)
+    start_wealth = obs[:, cash] + start * obs[:, price]
+    totals = np.zeros(eval_dev.N_EPISODES)
+    abs_inventory = np.zeros(eval_dev.N_EPISODES)
+    squared = np.zeros(eval_dev.N_EPISODES)
+    cash_hits = np.zeros(eval_dev.N_EPISODES, dtype=np.int64)
+    prices = hashlib.sha256(np.ascontiguousarray(obs[:, price]).tobytes())
+    for k in range(N_STEPS):
+        need(bool(np.all(obs[:, clock] == times[k])), f"{label}: the time of step {k} is not {times[k]!r}")
+        abs_inventory += np.abs(obs[:, inventory])
+        obs, reward, done, _ = market.step(act(obs, k))
+        reward = np.asarray(reward, dtype=np.float64).reshape(-1)
+        need(bool(np.isfinite(obs).all()) and bool(np.isfinite(reward).all()), f"{label}: step {k} is not finite")
+        eval_dev.check_done(np, done, k + 1, label)
+        totals += reward
+        squared += obs[:, inventory] ** 2
+        # mbt_gym clips the cash after each fill and keeps no value before the clip, so I count the bound hits.
+        cash_hits += np.abs(obs[:, cash]) >= market.max_cash
+        prices.update(np.ascontiguousarray(obs[:, price]).tobytes())
+    end = np.array(obs[:, inventory], dtype=np.float64, copy=True)
+    pnl = obs[:, cash] + end * obs[:, price] - start_wealth
+    running = settings["per_step_penalty"] * dp.DT * squared
+    terminal = settings["terminal_penalty"] * end ** 2
+    gap = float(np.abs(totals - (pnl - running - terminal)).max())
+    need(gap <= IDENTITY_TOLERANCE, f"{label}: the reward differs from PnL minus the penalties by {gap!r}")
+    return {"start": start, "reward": totals, "pnl": pnl, "mean_abs_inventory": abs_inventory / N_STEPS,
+            "abs_terminal_inventory": np.abs(end), "identity_gap": gap, "cash_hits": int(cash_hits.sum()),
+            "crn": {"start_inventory": hashlib.sha256(start.tobytes()).hexdigest(), "price_path": prices.hexdigest(),
+                    "market_end": worker.market_fingerprint(lib, market)}}
+
+
+def table_act(lib, table):
+    """Deterministic play by table lookup: the depths of cell [k, q + 100]."""
+    def act(obs, k):
+        return table[k, inventory_rows(obs, lib.index.INVENTORY_INDEX)]
+    return act
+
+
+def random_act(low, high):
+    """Depths drawn uniformly from [low, high] for every episode, step and side, from a new generator of their own."""
+    rng = np.random.default_rng(PROBE_RANDOM_QUOTE_SEED)
+
+    def act(obs, k):
+        return rng.uniform(low, high, size=(eval_dev.N_EPISODES, 2))
+    return act
+
+
+def clip_counts(latent, low, high):
+    """Sampled latent actions below the lower and above the upper bound, per side, before the clip."""
+    below, above = latent < low, latent > high
+    return {"bid_below_0": int(below[:, 0].sum()), "bid_above_h": int(above[:, 0].sum()),
+            "ask_below_0": int(below[:, 1].sum()), "ask_above_h": int(above[:, 1].sum())}
+
+
+def sampled_act(lib, model, arm, counts):
+    """Sampled play: a CPU generator of its own, reset for this model and market, gives one (1000, 2) float32
+    N(0, 1) block per step. The latent action is mean + std * z of the arm's own Gaussian (after the mirror for
+    C and D). A and C clip it to the action bounds as SB3 does, B and D map it once."""
+    torch = lib.torch
+    generator = torch.Generator(device="cpu")
+    generator.manual_seed(PROBE_NOISE_SEED)
+    low, high = model.action_space.low, model.action_space.high
+    columns = [lib.index.INVENTORY_INDEX, lib.index.TIME_INDEX]
+    model.policy.set_training_mode(False)
+
+    def act(obs, k):
+        noise = torch.randn((eval_dev.N_EPISODES, 2), generator=generator, dtype=torch.float32)
+        with torch.no_grad():
+            latent = lib.symmetric.actions_from_noise(model.policy, obs[:, columns], noise).cpu().numpy()
+        need(latent.dtype == np.float32 and latent.shape == (eval_dev.N_EPISODES, 2),
+             f"Arm {arm}: the sampled actions are not (1000, 2) float32")
+        if arm in ("A", "C"):
+            for name, value in clip_counts(latent, low, high).items():
+                counts[name] += value
+            counts["decisions_per_side"] += len(latent)
+            return np.clip(latent, low, high)
+        return lib.action_maps.execution_quotes(latent, lib.action_maps.H)
+    return act
+
+
+def stratified_check(start, reward, exact_by_start):
+    """MC mean against the exact value of the same policy weighted by the realised start counts:
+    Delta = MC mean - sum_q w_q J_1(q), SE^2 = sum_q w_q^2 s_q^2 / n_q, z = Delta / SE."""
+    n = len(reward)
+    delta = variance = weighted = 0.0
+    for q0, value in exact_by_start.items():
+        group = reward[start == q0]
+        need(len(group) >= 2, f"the start inventory {q0} has fewer than 2 episodes")
+        weight = len(group) / n
+        weighted += weight * value
+        delta += weight * (float(group.mean()) - value)
+        variance += weight ** 2 * float(group.var(ddof=1)) / len(group)
+    need(sum(int(np.sum(start == q0)) for q0 in exact_by_start) == n, "an episode starts outside the strata")
+    se = math.sqrt(variance)
+    return {"exact_start_weighted_J_1": weighted, "delta": delta, "se": se, "z": delta / se if se > 0 else None}
+
+
+def starts_of(policy):
+    """J_1 of each start inventory -4 to 4, with the start constant (total_by_start)."""
+    by_start = dp.total_by_start(policy, 1.0)
+    return {q0: float(by_start[q0 + MAX_INVENTORY]) for q0 in dp.START_INVENTORIES}
+
+
+def mc_row(policy_id, mode, arm, seed, result, validation=None, counts=None):
+    row = {"policy_id": policy_id, "mode": mode, "arm": arm, "seed": seed, "episodes": len(result["reward"]),
+           "reward_mean": float(result["reward"].mean()), "reward_sd": float(result["reward"].std(ddof=1)),
+           "pnl_mean": float(result["pnl"].mean()), "mean_abs_inventory": float(result["mean_abs_inventory"].mean()),
+           "abs_terminal_inventory": float(result["abs_terminal_inventory"].mean()),
+           "identity_max_gap": result["identity_gap"], "cash_bound_hits": result["cash_hits"]}
+    row.update(validation or dict.fromkeys(("exact_start_weighted_J_1", "delta", "se", "z")))
+    row.update(counts or dict.fromkeys(CLIP_COUNTS + ("decisions_per_side",)))
+    return row
+
+
+def cell_text(value):
+    if value is None:
+        return ""
+    if isinstance(value, float):
+        need(math.isfinite(value), f"the value {value!r} is not finite")
+        return format(value, ".17g")
+    return str(value)
+
+
+def csv_text(columns, rows):
+    lines = [",".join(columns)] + [",".join(cell_text(row[name]) for name in columns) for row in rows]
+    return "\n".join(lines) + "\n"
+
+
+class Probe:
+    """What one probe collects: the rows of its tables, the market hashes, the checks and the timing."""
+
+    def __init__(self, root, probe_id):
+        self.root, self.probe_id = Path(root), probe_id
+        self.out_dir = self.root / PROBE_ROOT_REL / eval_dev.MAIN_BATCH_ID / probe_id
+        self.exact, self.mc, self.checks, self.outputs = [], [], [], []
+        self.crn, self.timing, self.summary = {}, {}, {}
+        self.started_utc, self.clock = ledger.utc_now(), time.perf_counter()
+
+    def same_market(self, label, result):
+        """Every policy must see the same start inventories, price path and market generators."""
+        for name, value in result["crn"].items():
+            first = self.crn.setdefault(name, value)
+            need(value == first, f"{label}: the {name} hash differs from the first policy of the probe")
+
+    def lap(self, name, started):
+        self.timing[name] = round(self.timing.get(name, 0.0) + time.perf_counter() - started, 3)
+
+
+def probe_model(probe, lib, record):
+    """One final model: load, table, cell check, exact J, table play, replay through the arm's own environment
+    chain and sampled play."""
+    arm, seed, key = record["arm"], record["seed"], record["key"]
+    started = time.perf_counter()
+    model = load_final(lib, probe.root, record)
+    table, table32 = quote_table(lib, model, arm, record["final"]["grid_quote_sha256"])
+    cells = cell_check(lib, model, arm, table32)
+    found = table_j(table)
+    probe.exact.append({"policy_id": key, "arm": arm, "seed": seed, "J_1": found[1.0], "J_0.99": found[0.99]})
+    probe.lap("load_table_exact", started)
+    started = time.perf_counter()
+    policy = dp.quote_policy(table[:, :, 0], table[:, :, 1])
+    result = play_market(lib, table_act(lib, to_time_major(table32)), f"{key} deterministic")
+    probe.same_market(key, result)
+    probe.mc.append(mc_row(key, "deterministic", arm, seed, result,
+                           stratified_check(result["start"], result["reward"], starts_of(policy))))
+    probe.lap("deterministic_play", started)
+    started = time.perf_counter()
+    gap = float(np.abs(eval_dev.replay_through_environment(lib, model, arm) - result["reward"]).max())
+    need(gap <= REPLAY_TOLERANCE, f"{key}: the environment chain and the table path differ by {gap!r}")
+    probe.checks.append({"policy_id": key, "arm": arm, "seed": seed, "cells_checked": cells,
+                         "replay_max_abs_difference": gap})
+    probe.lap("replay", started)
+    started = time.perf_counter()
+    counts = dict.fromkeys(CLIP_COUNTS + ("decisions_per_side",), 0)
+    sampled = play_market(lib, sampled_act(lib, model, arm, counts), f"{key} sampled")
+    probe.same_market(key, sampled)
+    probe.mc.append(mc_row(key, "sampled", arm, seed, sampled, counts=counts if arm in ("A", "C") else None))
+    probe.lap("sampled_play", started)
+
+
+def probe_baselines(probe, lib, solution):
+    """DP gamma 1, clipped CJ and depth 1 by table lookup, random quotes from their own generator, each checked
+    against its exact value; the anchor of DP gamma 1 and clipped CJ comes first."""
+    started = time.perf_counter()
+    tables = baseline_tables(solution)
+    probe.summary["anchor"] = anchor_errors(probe.root, tables)
+    policies = {name: dp.quote_policy(table[:, :, 0], table[:, :, 1]) for name, table in tables.items()}
+    policies["random_uniform"] = dp.random_policy(0.0, dp.DEPTH_MAX)
+    for name in BASELINES:
+        policy = policies[name]
+        found = {gamma: float(dp.uniform_start() @ dp.total_by_start(policy, gamma)) for gamma in GAMMAS}
+        probe.exact.append({"policy_id": name, "arm": None, "seed": None, "J_1": found[1.0], "J_0.99": found[0.99]})
+        act = random_act(0.0, dp.DEPTH_MAX) if name == "random_uniform" else table_act(lib, tables[name])
+        result = play_market(lib, act, name)
+        probe.same_market(name, result)
+        probe.mc.append(mc_row(name, "deterministic" if name != "random_uniform" else "random", None, None, result,
+                               stratified_check(result["start"], result["reward"], starts_of(policy))))
+    probe.lap("baselines", started)
+
+
+def probe_summary(probe):
+    """The check results of run.json: largest replay and identity gaps, cells, cash hits, z values and clip rates."""
+    validated = [row for row in probe.mc if row["z"] is not None]
+    clip_rates = {row["policy_id"]: {name: row[name] / row["decisions_per_side"] for name in CLIP_COUNTS}
+                  for row in probe.mc if row["mode"] == "sampled" and row["decisions_per_side"]}
+    return {"cells_checked": sum(row["cells_checked"] for row in probe.checks),
+            "replay_max_abs_difference": max(row["replay_max_abs_difference"] for row in probe.checks),
+            "replays": len(probe.checks), "identity_max_gap": max(row["identity_max_gap"] for row in probe.mc),
+            "cash_bound_hits": sum(row["cash_bound_hits"] for row in probe.mc),
+            "policy_modes": len(probe.mc), "episodes": sum(row["episodes"] for row in probe.mc),
+            "z_max_abs": max(abs(row["z"]) for row in validated), "z_validated": len(validated),
+            "z_to_investigate": [row["policy_id"] for row in validated if abs(row["z"]) > LARGE_Z],
+            "sampled_clip_rates": clip_rates, "market_hashes": probe.crn}
+
+
+def versions(lib, runtime):
+    import gym
+    import scipy
+    import stable_baselines3
+    return {"gym": gym.__version__, "numpy": np.__version__, "platform": platform.platform(),
+            "python": platform.python_version(), "runtime_fingerprint": runtime, "scipy": scipy.__version__,
+            "stable_baselines3": stable_baselines3.__version__, "torch": lib.torch.__version__}
+
+
+def run_probe(probe_id, root=ROOT):
+    """The probe on the development market. Refuses an existing output folder; run.json is written last, also
+    when a check fails."""
+    need(PROBE_ID_RE.match(probe_id) is not None, f"the probe id {probe_id!r} is not pNN")
+    probe = Probe(root, probe_id)
+    need(not probe.out_dir.exists(), f"{probe.out_dir} exists already; I never replace a probe")
+    records, handoff_sha = read_handoff(root)
+    problems = seed_problems(root)
+    need(not problems, "; ".join(problems))
+    probe.out_dir.mkdir(parents=True)
+    status, error, record = "failed", None, {}
+    try:
+        lib = eval_dev.load_numeric()
+        runtime = eval_dev.measure_runtime(lib)
+        record = {"handoff": {"path": HANDOFF_REL, "sha256": handoff_sha}, "versions": versions(lib, runtime),
+                  "on_pin": not ledger._runtime_problems(runtime, ledger.PINS.runtime),
+                  "source": eval_dev.dependency_record()}
+        before = lib.factory.rng_fingerprint()
+        say(f"probe {probe_id}: {len(records)} final models on the development market {PROBE_MARKET_SEED}")
+        started = time.perf_counter()
+        solution = dp.solve_dp(1.0)
+        probe.lap("dp_solve", started)
+        probe_baselines(probe, lib, solution)
+        for number, item in enumerate(records, start=1):
+            probe_model(probe, lib, item)
+            if number % 4 == 0:
+                say(f"  {number} of {len(records)} models done")
+        need(lib.factory.rng_fingerprint() == before, "the probe moved a global random generator")
+        probe.summary.update(probe_summary(probe))
+        for name, columns, rows in (("exact.csv", EXACT_COLUMNS, probe.exact), ("mc.csv", MC_COLUMNS, probe.mc),
+                                    ("checks.csv", CHECK_COLUMNS, probe.checks)):
+            probe.outputs.append(eval_dev.publish_table(probe.out_dir, name, csv_text(columns, rows)))
+        status = "passed"
+    except CheckError as problem:
+        error = str(problem)
+    except KeyboardInterrupt:
+        status, error = "stopped", "Ctrl+C"
+    except Exception as problem:
+        status, error = "error", f"{type(problem).__name__}: {problem}"
+    probe.timing["total"] = round(time.perf_counter() - probe.clock, 1)
+    record.update({"batch_id": eval_dev.MAIN_BATCH_ID, "checks": probe.summary, "error": error,
+                   "finished_utc": ledger.utc_now(), "outputs": probe.outputs, "probe_id": probe_id,
+                   "schema": PROBE_SCHEMA, "seeds": {"market": PROBE_MARKET_SEED, "noise": PROBE_NOISE_SEED,
+                                                    "random_quotes": PROBE_RANDOM_QUOTE_SEED},
+                   "started_utc": probe.started_utc, "status": status, "timing_seconds": probe.timing,
+                   "version": 1})
+    eval_dev.publish_json(probe.out_dir, "run.json", record)
+    say(f"probe {probe_id} {status} in {probe.timing['total']} s" + (f": {error}" if error else ""))
+    report_checks(probe.summary)
+    return 0 if status == "passed" else 1
+
+
+def report_checks(summary):
+    """The check lines of the console. No reward is shown."""
+    for name, value in summary.get("anchor", {}).items():
+        say(f"  anchor {name}: abs error {value['abs_error']:.3e}")
+    if "replays" in summary:
+        say(f"  replay: {summary['replays']} models, max abs difference {summary['replay_max_abs_difference']:.3e}")
+        say(f"  reward identity: max gap {summary['identity_max_gap']:.3e}; "
+            f"cash bound hits {summary['cash_bound_hits']}")
+        say(f"  cells checked {summary['cells_checked']}; z max {summary['z_max_abs']:.2f} over "
+            f"{summary['z_validated']} policies; |z| > {LARGE_Z:g}: {summary['z_to_investigate'] or 'none'}")
 
 
 # Paired contrast across seeds
@@ -322,6 +742,39 @@ def test_final_entry(checks):
         checks.expect(True, "a path outside the repository is refused")
 
 
+def test_stratified(checks):
+    start = np.array([0, 0, 1, 1, 1])
+    reward = np.array([1.0, 3.0, 10.0, 12.0, 14.0])
+    found = stratified_check(start, reward, {0: 1.5, 1: 12.5})
+    checks.expect(abs(found["exact_start_weighted_J_1"] - 8.1) <= 1e-12, "the start-weighted exact value is 8.1")
+    checks.expect(abs(found["delta"] + 0.1) <= 1e-12 and abs(found["delta"] - (reward.mean() - 8.1)) <= 1e-12,
+                  "Delta = MC mean 8 - 8.1 = -0.1")
+    checks.expect(abs(found["se"] - 0.8) <= 1e-12, "SE^2 = 0.4^2 * 2 / 2 + 0.6^2 * 4 / 3 = 0.64")
+    checks.expect(abs(found["z"] + 0.125) <= 1e-12, "z = -0.1 / 0.8 = -0.125")
+    counts = clip_counts(np.array([[-0.5, 1.0], [5.0, -0.1], [2.0, 9.0], [0.0, 4.6]], dtype=np.float32),
+                         np.float32(0.0), np.float32(4.6))
+    checks.expect(counts == {"bid_below_0": 1, "bid_above_h": 1, "ask_below_0": 1, "ask_above_h": 1},
+                  "clip counts per side and per end; values on a bound are not counted")
+    checks.expect(csv_text(("a", "b"), [{"a": None, "b": 0.1}]) == "a,b\n,0.10000000000000001\n",
+                  "an empty cell for None and 17 digits for floats")
+
+
+def test_handoff(checks):
+    records = [{"arm": arm, "seed": seed, "key": ledger.task_key(seed, arm), "complete": True,
+                "final": {"timesteps": ledger.MAIN_TOTAL_TIMESTEPS}}
+               for seed in ledger.MAIN_SEEDS for arm in ledger.ARMS]
+    good = {"schema": HANDOFF_SCHEMA, "verdict": "PASS", "ready_for_module6": True, "mode": "main",
+            "batch_id": "b01", "eval_id": "e01", "records": records}
+    checks.expect(handoff_problems(good) == [], "a passed list with 40 complete records is accepted")
+    short = dict(good, records=records[1:])
+    checks.expect(bool(handoff_problems(short)), "a list with 39 records is refused")
+    early = dict(good, records=[dict(records[0], final={"timesteps": 9_000_000})] + records[1:])
+    checks.expect(bool(handoff_problems(early)), "a final model of 9,000,000 steps is refused")
+    checks.expect(bool(handoff_problems(dict(good, ready_for_module6=False))),
+                  "a list not ready for Module 6 is refused")
+    checks.expect(seed_problems(ROOT) == [], "the probe seeds are registered and are no test seeds")
+
+
 def run_self_test():
     from scipy import stats
 
@@ -336,6 +789,9 @@ def run_self_test():
     test_paired_contrast(checks, stats.t.ppf)
     say("hand-off record")
     test_final_entry(checks)
+    test_handoff(checks)
+    say("probe formulas")
+    test_stratified(checks)
     if checks.failed:
         say(f"self-test FAILED: {len(checks.failed)} of {checks.count} checks")
         return 1
@@ -354,7 +810,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="Final evaluation of the Stage 3 arms on the test markets.")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("self-test", help="hand-made checks, no test market and no batch outputs")
-    commands.add_parser("probe", help="checks on the b01 final models on the development market")
+    probe = commands.add_parser("probe", help="checks on the b01 final models on the development market")
+    probe.add_argument("--id", default="p01", help="probe id pNN (default p01)")
     commands.add_parser("freeze", help="writes the freeze record before the test run")
     run = commands.add_parser("run", help="the one evaluation on the test markets")
     run.add_argument("--id", required=True, help="evaluation id tNN")
@@ -362,7 +819,12 @@ def main(argv=None):
     try:
         if args.command == "self-test":
             return run_self_test()
+        if args.command == "probe":
+            return run_probe(args.id)
         return not_ready(args.command)
+    except CheckError as problem:
+        say(f"refused: {problem}")
+        return 1
     except KeyboardInterrupt:
         say("stopped by Ctrl+C")
         return 1
