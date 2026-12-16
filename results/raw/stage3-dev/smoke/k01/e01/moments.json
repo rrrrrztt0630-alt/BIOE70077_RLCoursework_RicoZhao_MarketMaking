@@ -1,0 +1,458 @@
+{
+  "batch_id": "k01",
+  "batch_sha256": "102278e92c94b0d997486ad9ae4fa626ce0b8801e3cabc85ab8ef1cdc63cbca0",
+  "eval_id": "e01",
+  "flag_counts": {
+    "calibration target not met": 0,
+    "structure gap": 0
+  },
+  "probe": {
+    "ddof": 0,
+    "draw_set": "all_1024",
+    "draws": 1024,
+    "grid_sha256": "22234a4b96b50174ebd423738501ec60fe6f6427d0467997880197f7cb766c4b",
+    "grid_states": 900,
+    "noise_seeds": [
+      23000000,
+      23001000,
+      23002000,
+      23003000
+    ],
+    "noise_sha256": "fad0a3df34c7115c5565b6d70d632f02df80e9f749177934dcbcf9602a015eb7",
+    "order": "k outer, q inner (calibration_grid)",
+    "pairs_per_arm": 921600,
+    "policies_per_arm": 1,
+    "reference_arm": "A of the same seed"
+  },
+  "rule": "flag when the unrounded |difference| > 0.05; B and D: calibration target not met, a confound (PASS_WITH_CONFOUNDS); C: structure gap, recorded but the verdict is unchanged; no model is dropped and nothing is recalibrated",
+  "schema": "stage3_dev_eval_moments",
+  "seeds": [
+    {
+      "arms": {
+        "A": {
+          "deterministic_depths": {
+            "ask": {
+              "max": 0.004381713457405567,
+              "mean": 0.0012749796875813344,
+              "min": 0.0
+            },
+            "bid": {
+              "max": 0.0006822905270382762,
+              "mean": 0.0002621348889195158,
+              "min": 0.0
+            },
+            "counts": {
+              "ask_at_h": 0,
+              "ask_at_zero": 401,
+              "ask_near_h": 0,
+              "ask_near_zero": 401,
+              "bid_at_h": 0,
+              "bid_at_zero": 85,
+              "bid_near_h": 0,
+              "bid_near_zero": 85
+            },
+            "states": 900
+          },
+          "deterministic_depths_measure_policies": {
+            "max": [
+              0.0006822905270382762,
+              0.004381713457405567
+            ],
+            "mean": [
+              0.0002621348889195158,
+              0.0012749796875813344
+            ],
+            "min": [
+              0.0,
+              0.0
+            ]
+          },
+          "pairs": 921600,
+          "sampled_boundary": {
+            "counts": {
+              "exact_h": [
+                2,
+                0
+              ],
+              "exact_zero": [
+                460724,
+                460363
+              ],
+              "near_bound": [
+                460726,
+                460364
+              ]
+            },
+            "exact_h": [
+              2.170138888888889e-06,
+              0.0
+            ],
+            "exact_zero": [
+              0.4999175347222222,
+              0.4995258246527778
+            ],
+            "near_bound": [
+              0.4999197048611111,
+              0.49952690972222225
+            ]
+          },
+          "sampled_boundary_by_end": {
+            "counts": {
+              "ask_at_h": 0,
+              "ask_at_zero": 460363,
+              "ask_near_h": 0,
+              "ask_near_zero": 460364,
+              "bid_at_h": 2,
+              "bid_at_zero": 460724,
+              "bid_near_h": 2,
+              "bid_near_zero": 460724
+            },
+            "pairs_per_side": 921600,
+            "rates": {
+              "ask_at_h": 0.0,
+              "ask_at_zero": 0.4995258246527778,
+              "ask_near_h": 0.0,
+              "ask_near_zero": 0.49952690972222225,
+              "bid_at_h": 2.170138888888889e-06,
+              "bid_at_zero": 0.4999175347222222,
+              "bid_near_h": 2.170138888888889e-06,
+              "bid_near_zero": 0.4999175347222222
+            }
+          },
+          "statistics": {
+            "correlation": -0.0014467399650705747,
+            "mean_ask": 0.3992282675938356,
+            "mean_bid": 0.3982511675930556,
+            "sd_ask": 0.5842649787022045,
+            "sd_bid": 0.5830768277138546
+          },
+          "step0_param_hash": "273fb34a2632dc02289c5ca743811a028b7f29b07e284ac1f3cd8968585e7bd7"
+        },
+        "B": {
+          "deterministic_depths": {
+            "ask": {
+              "max": 0.2627648413181305,
+              "mean": 0.26160400188631483,
+              "min": 0.26041072607040405
+            },
+            "bid": {
+              "max": 0.2624926269054413,
+              "mean": 0.2614744867881139,
+              "min": 0.2604639232158661
+            },
+            "counts": {
+              "ask_at_h": 0,
+              "ask_at_zero": 0,
+              "ask_near_h": 0,
+              "ask_near_zero": 0,
+              "bid_at_h": 0,
+              "bid_at_zero": 0,
+              "bid_near_h": 0,
+              "bid_near_zero": 0
+            },
+            "states": 900
+          },
+          "deterministic_depths_measure_policies": {
+            "max": [
+              0.2624926269054413,
+              0.2627648413181305
+            ],
+            "mean": [
+              0.2614744867881139,
+              0.26160400188631483
+            ],
+            "min": [
+              0.2604639232158661,
+              0.26041072607040405
+            ]
+          },
+          "pairs": 921600,
+          "sampled_boundary": {
+            "counts": {
+              "exact_h": [
+                0,
+                0
+              ],
+              "exact_zero": [
+                0,
+                0
+              ],
+              "near_bound": [
+                29,
+                31
+              ]
+            },
+            "exact_h": [
+              0.0,
+              0.0
+            ],
+            "exact_zero": [
+              0.0,
+              0.0
+            ],
+            "near_bound": [
+              3.146701388888889e-05,
+              3.363715277777778e-05
+            ]
+          },
+          "sampled_boundary_by_end": {
+            "counts": {
+              "ask_at_h": 0,
+              "ask_at_zero": 0,
+              "ask_near_h": 0,
+              "ask_near_zero": 31,
+              "bid_at_h": 0,
+              "bid_at_zero": 0,
+              "bid_near_h": 0,
+              "bid_near_zero": 29
+            },
+            "pairs_per_side": 921600,
+            "rates": {
+              "ask_at_h": 0.0,
+              "ask_at_zero": 0.0,
+              "ask_near_h": 0.0,
+              "ask_near_zero": 3.363715277777778e-05,
+              "bid_at_h": 0.0,
+              "bid_at_zero": 0.0,
+              "bid_near_h": 0.0,
+              "bid_near_zero": 3.146701388888889e-05
+            }
+          },
+          "statistics": {
+            "correlation": -0.007213099691744468,
+            "mean_ask": 0.39710796950069277,
+            "mean_bid": 0.3973758510024735,
+            "sd_ask": 0.5795733424795978,
+            "sd_bid": 0.5797793692666784
+          },
+          "step0_param_hash": "6c39065dea1a642f6e84407d8fe48f975164b4b4ee78782f5cc79506460d2889"
+        },
+        "C": {
+          "deterministic_depths": {
+            "ask": {
+              "max": 0.002441238146275282,
+              "mean": 0.0007232260103258644,
+              "min": 0.0
+            },
+            "bid": {
+              "max": 0.002441238146275282,
+              "mean": 0.0007232260103258644,
+              "min": 0.0
+            },
+            "counts": {
+              "ask_at_h": 0,
+              "ask_at_zero": 401,
+              "ask_near_h": 0,
+              "ask_near_zero": 401,
+              "bid_at_h": 0,
+              "bid_at_zero": 401,
+              "bid_near_h": 0,
+              "bid_near_zero": 401
+            },
+            "states": 900
+          },
+          "deterministic_depths_measure_policies": {
+            "max": [
+              0.002441238146275282,
+              0.002441238146275282
+            ],
+            "mean": [
+              0.0007232260103258644,
+              0.0007232260103258644
+            ],
+            "min": [
+              0.0,
+              0.0
+            ]
+          },
+          "pairs": 921600,
+          "sampled_boundary": {
+            "counts": {
+              "exact_h": [
+                2,
+                0
+              ],
+              "exact_zero": [
+                460747,
+                460379
+              ],
+              "near_bound": [
+                460749,
+                460379
+              ]
+            },
+            "exact_h": [
+              2.170138888888889e-06,
+              0.0
+            ],
+            "exact_zero": [
+              0.49994249131944446,
+              0.4995431857638889
+            ],
+            "near_bound": [
+              0.49994466145833333,
+              0.4995431857638889
+            ]
+          },
+          "sampled_boundary_by_end": {
+            "counts": {
+              "ask_at_h": 0,
+              "ask_at_zero": 460379,
+              "ask_near_h": 0,
+              "ask_near_zero": 460379,
+              "bid_at_h": 2,
+              "bid_at_zero": 460747,
+              "bid_near_h": 2,
+              "bid_near_zero": 460747
+            },
+            "pairs_per_side": 921600,
+            "rates": {
+              "ask_at_h": 0.0,
+              "ask_at_zero": 0.4995431857638889,
+              "ask_near_h": 0.0,
+              "ask_near_zero": 0.4995431857638889,
+              "bid_at_h": 2.170138888888889e-06,
+              "bid_at_zero": 0.49994249131944446,
+              "bid_near_h": 2.170138888888889e-06,
+              "bid_near_zero": 0.49994249131944446
+            }
+          },
+          "statistics": {
+            "correlation": -0.0014448998558827925,
+            "mean_ask": 0.3992304280247354,
+            "mean_bid": 0.3982492220020078,
+            "sd_ask": 0.5842654642534603,
+            "sd_bid": 0.5830775037076227
+          },
+          "step0_param_hash": "e77f0ee688a465c88a04a80036ccfad3af3f6061e45f36d62db1104006b65932"
+        },
+        "D": {
+          "deterministic_depths": {
+            "ask": {
+              "max": 0.2626287341117859,
+              "mean": 0.2615392431616783,
+              "min": 0.2604373097419739
+            },
+            "bid": {
+              "max": 0.2626287341117859,
+              "mean": 0.2615392431616783,
+              "min": 0.2604373097419739
+            },
+            "counts": {
+              "ask_at_h": 0,
+              "ask_at_zero": 0,
+              "ask_near_h": 0,
+              "ask_near_zero": 0,
+              "bid_at_h": 0,
+              "bid_at_zero": 0,
+              "bid_near_h": 0,
+              "bid_near_zero": 0
+            },
+            "states": 900
+          },
+          "deterministic_depths_measure_policies": {
+            "max": [
+              0.2626287341117859,
+              0.2626287341117859
+            ],
+            "mean": [
+              0.2615392431616783,
+              0.2615392431616783
+            ],
+            "min": [
+              0.2604373097419739,
+              0.2604373097419739
+            ]
+          },
+          "pairs": 921600,
+          "sampled_boundary": {
+            "counts": {
+              "exact_h": [
+                0,
+                0
+              ],
+              "exact_zero": [
+                0,
+                0
+              ],
+              "near_bound": [
+                29,
+                31
+              ]
+            },
+            "exact_h": [
+              0.0,
+              0.0
+            ],
+            "exact_zero": [
+              0.0,
+              0.0
+            ],
+            "near_bound": [
+              3.146701388888889e-05,
+              3.363715277777778e-05
+            ]
+          },
+          "sampled_boundary_by_end": {
+            "counts": {
+              "ask_at_h": 0,
+              "ask_at_zero": 0,
+              "ask_near_h": 0,
+              "ask_near_zero": 31,
+              "bid_at_h": 0,
+              "bid_at_zero": 0,
+              "bid_near_h": 0,
+              "bid_near_zero": 29
+            },
+            "pairs_per_side": 921600,
+            "rates": {
+              "ask_at_h": 0.0,
+              "ask_at_zero": 0.0,
+              "ask_near_h": 0.0,
+              "ask_near_zero": 3.363715277777778e-05,
+              "bid_at_h": 0.0,
+              "bid_at_zero": 0.0,
+              "bid_near_h": 0.0,
+              "bid_near_zero": 3.146701388888889e-05
+            }
+          },
+          "statistics": {
+            "correlation": -0.007213362959419743,
+            "mean_ask": 0.39706452078661875,
+            "mean_bid": 0.39741934365796744,
+            "sd_ask": 0.5795434902150133,
+            "sd_bid": 0.5798093967291014
+          },
+          "step0_param_hash": "6c39065dea1a642f6e84407d8fe48f975164b4b4ee78782f5cc79506460d2889"
+        }
+      },
+      "differences": {
+        "B": {
+          "correlation": -0.005766359726673893,
+          "mean_ask": -0.0021202980931428472,
+          "mean_bid": -0.0008753165905820981,
+          "sd_ask": -0.00469163622260671,
+          "sd_bid": -0.003297458447176216
+        },
+        "C": {
+          "correlation": 1.8401091877822112e-06,
+          "mean_ask": 2.160430899789123e-06,
+          "mean_bid": -1.9455910478249905e-06,
+          "sd_ask": 4.855512557577768e-07,
+          "sd_bid": 6.759937680733685e-07
+        },
+        "D": {
+          "correlation": -0.005766622994349169,
+          "mean_ask": -0.002163746807216871,
+          "mean_bid": -0.0008318239350881829,
+          "sd_ask": -0.004721488487191228,
+          "sd_bid": -0.003267430984753239
+        }
+      },
+      "flags": [],
+      "seed": 20000000
+    }
+  ],
+  "tolerance": 0.05,
+  "version": 1
+}

@@ -1,0 +1,519 @@
+{
+  "batch_id": "k01",
+  "batch_sha256": "102278e92c94b0d997486ad9ae4fa626ce0b8801e3cabc85ab8ef1cdc63cbca0",
+  "checks": {
+    "crn": {
+      "initial_inventory_sha256": "aade4faecb7f473ad35f4558f8b17b5a254f55cd92f3aadd51874422cd64612f",
+      "market_end_sha256": "b2d4ad90a861da15e2f123bf6efb54d62961bf68eddf0e24f864885ac09b06ec",
+      "midprice_sha256": "4958218d40b6101328ca63c2447ff25d4aec16288e3158bc55226559394eb0ef"
+    },
+    "identity_max_gap": 7.105427357601002e-14,
+    "order": "passed",
+    "scans_equal": true,
+    "sources_unchanged": true
+  },
+  "counts": {
+    "expected": {
+      "arm_curve_points": 12,
+      "episode_rows": 12000,
+      "moment_differences": 15,
+      "points": 12,
+      "runs": 4
+    },
+    "found": {
+      "arm_curve_points": 12,
+      "episode_rows": 12000,
+      "moment_differences": 15,
+      "points": 12,
+      "runs": 4
+    }
+  },
+  "earlier_evaluations": [],
+  "eval_id": "e01",
+  "eval_seconds": 31.6,
+  "failed_stage": null,
+  "finished_utc": "2026-12-14T22:13:13Z",
+  "inspection": {
+    "problems": [],
+    "strict_raw_hashes": true,
+    "unchanged": true
+  },
+  "main_batch": {
+    "batch_id": "b01",
+    "batch_sha256": "b8b2a407fe0a47a3fb67955bb8ccdc270644d63a1fafec11362b79841eb5f913"
+  },
+  "mode": "smoke",
+  "moment_flags": {
+    "calibration target not met": 0,
+    "structure gap": 0
+  },
+  "moment_probe": {
+    "ddof": 0,
+    "draw_set": "all_1024",
+    "draws": 1024,
+    "grid_sha256": "22234a4b96b50174ebd423738501ec60fe6f6427d0467997880197f7cb766c4b",
+    "grid_states": 900,
+    "noise_seeds": [
+      23000000,
+      23001000,
+      23002000,
+      23003000
+    ],
+    "noise_sha256": "fad0a3df34c7115c5565b6d70d632f02df80e9f749177934dcbcf9602a015eb7",
+    "order": "k outer, q inner (calibration_grid)",
+    "pairs_per_arm": 921600,
+    "policies_per_arm": 1,
+    "reference_arm": "A of the same seed"
+  },
+  "outputs": [
+    {
+      "bytes": 403605,
+      "file": "episodes_s20000000.csv.gz",
+      "file_sha256": "a75c5b97d7b70e3a84214c0d90f90bc600cda7f0c98d07f99dfaee8c2c95333a",
+      "rows": 12000,
+      "text_sha256": "959e4afa252d3954052337db034882927e83aa2a4a936a70d9e869984ba2dffc"
+    },
+    {
+      "bytes": 3179,
+      "file": "curve.csv",
+      "file_sha256": "ab5d6eb47422d1edde5a2412d19dd1b362ec5507c0f361369b3c7b257919d8dc",
+      "rows": 12,
+      "text_sha256": "ab5d6eb47422d1edde5a2412d19dd1b362ec5507c0f361369b3c7b257919d8dc"
+    },
+    {
+      "bytes": 2574,
+      "file": "summary.csv",
+      "file_sha256": "684e2656b492a1ce2e226a35151496ebf27b461e6111f653d2e8b967ef9d4f86",
+      "rows": 12,
+      "text_sha256": "684e2656b492a1ce2e226a35151496ebf27b461e6111f653d2e8b967ef9d4f86"
+    },
+    {
+      "bytes": 13334,
+      "file": "moments.json",
+      "file_sha256": "0289fdb1f646e2fb88b9d2fc085f15019b843c43a24dcde1de8f580d4524539d",
+      "rows": null,
+      "text_sha256": "0289fdb1f646e2fb88b9d2fc085f15019b843c43a24dcde1de8f580d4524539d"
+    }
+  ],
+  "problems": [],
+  "protocol": {
+    "dev_curve_seed": 21000000,
+    "episodes": 1000,
+    "float_format": "17 significant digits",
+    "hashes": "SHA-256 of the decompressed LF text",
+    "identity_tolerance": 1e-09,
+    "market_stream_seeds": [
+      21000000,
+      21000001,
+      21000002,
+      21000003
+    ],
+    "moment_draw_set": "all_1024",
+    "moment_rule": "flag when the unrounded |difference| > 0.05; B and D: calibration target not met, a confound (PASS_WITH_CONFOUNDS); C: structure gap, recorded but the verdict is unchanged; no model is dropped and nothing is recalibrated",
+    "moment_tolerance": 0.05,
+    "near_bound": 1e-06,
+    "policy": "deterministic, symmetric_policy.deterministic_quotes, depths fed to the raw market",
+    "replay_tolerance": 1e-08,
+    "reward_sum": "float64, step by step",
+    "stage2_dev_seed_never_used": 10000000,
+    "steps": 100,
+    "x_axis": "num_timesteps read from each checkpoint"
+  },
+  "ready_for_module6": false,
+  "reason": null,
+  "records": [
+    {
+      "accepted_attempt": "a01",
+      "arm": "A",
+      "checkpoints": [
+        {
+          "adam_hash": null,
+          "bytes": 552820,
+          "file": "ckpt_0.zip",
+          "param_hash": "273fb34a2632dc02289c5ca743811a028b7f29b07e284ac1f3cd8968585e7bd7",
+          "sha256": "45added30413a4e97176b5ff0d4ec0dfd48f1c1007dc7d818f6eabf27ee242ab",
+          "timesteps": 0
+        },
+        {
+          "adam_hash": "dfea6ce18a7fd76a019cec3be36612c9ae444286c62d00bdfb17b151dc651acb",
+          "bytes": 1663500,
+          "file": "ckpt_100000.zip",
+          "param_hash": "1b9446615d90c315f8c969dd78c4dacc4459efc3d1a9e801010105991cbc08db",
+          "sha256": "61e5cfdc5d032f1111d13d883429b55b006e86d41866d0f1666cd696f2b76694",
+          "timesteps": 100000
+        },
+        {
+          "adam_hash": "232d79157cd70f95128aaa76e25f8ae11126a6a6432988a6565ee906f7d7af11",
+          "bytes": 1663505,
+          "file": "ckpt_200000.zip",
+          "param_hash": "94014652e3fa8b39e06b90e581def644fca56c8af50821c8b9d29b2870401e66",
+          "sha256": "782aff8a16ec75bb249ece60b133a69e13dd57e85a60a1786efedad772c4d958",
+          "timesteps": 200000
+        }
+      ],
+      "complete": true,
+      "final": {
+        "adam_hash": "232d79157cd70f95128aaa76e25f8ae11126a6a6432988a6565ee906f7d7af11",
+        "bytes": 1663505,
+        "copy_of_last_checkpoint": true,
+        "grid_quote_sha256": "dfce7f94a9bd1cdaaaf862a1a885a01d5b1c2b01fc1eecc02c32113bbbc82554",
+        "last_checkpoint_path": "results/raw/stage3/smoke/k01/s20000000/A/a01/ckpt_200000.zip",
+        "model_final_path": "results/raw/stage3/smoke/k01/s20000000/A/a01/model_final.zip",
+        "model_final_sha256": "782aff8a16ec75bb249ece60b133a69e13dd57e85a60a1786efedad772c4d958",
+        "param_hash": "94014652e3fa8b39e06b90e581def644fca56c8af50821c8b9d29b2870401e66",
+        "timesteps": 200000
+      },
+      "key": "s20000000_A",
+      "moment_flags": [],
+      "replay_check": {
+        "compared": "per-episode rewards, deterministic_quotes on the raw market against model.predict in the environment chain of the arm (a cross-check, together with one wrapper map per step for B and D)",
+        "max_abs_difference": 0.0,
+        "passed": true,
+        "seed": 20000000,
+        "timesteps": 200000
+      },
+      "seed": 20000000,
+      "train_ok_sha256": "520d4cc4a99b7cbba48b196d1e29cd0c90cb9ef8624645bcfe53c1766bab36c3",
+      "training_time": {
+        "guard_seconds": 10.704510299954563,
+        "max_workers_configured": 1,
+        "train_finished_utc": "2026-12-14T21:58:48Z",
+        "train_started_utc": "2026-12-14T21:58:38Z",
+        "train_window_seconds": 10,
+        "window_resolution_seconds": 1
+      }
+    },
+    {
+      "accepted_attempt": "a01",
+      "arm": "B",
+      "checkpoints": [
+        {
+          "adam_hash": null,
+          "bytes": 552887,
+          "file": "ckpt_0.zip",
+          "param_hash": "6c39065dea1a642f6e84407d8fe48f975164b4b4ee78782f5cc79506460d2889",
+          "sha256": "aa642712df59313cbd00cb684a1a0b7ef06b73ef08eca379b21f8d8607464d79",
+          "timesteps": 0
+        },
+        {
+          "adam_hash": "70d7b5631b2f55cf1fd41ecd7bc40e913e1e8c1169f13989b77a5979992ac504",
+          "bytes": 1663567,
+          "file": "ckpt_100000.zip",
+          "param_hash": "26045317ad9b4e56d46d8de12be392e9faddc72c97a558a8c6df0dff4c045412",
+          "sha256": "c62f6fcc622e00f4109e3585d856aed36d23f3ca4c1f3d88298a36d1beac2aa1",
+          "timesteps": 100000
+        },
+        {
+          "adam_hash": "f91e638e6a4e3c32212db66c4aec4e520b1a4c60d2b3b8100730f022b266ef90",
+          "bytes": 1663572,
+          "file": "ckpt_200000.zip",
+          "param_hash": "935143112f68385c58460ebf01755e3ffa489807a97b2b537156835587f8615d",
+          "sha256": "e99e5b0cca7d0e61336d82c58c94a1e7ee6fef13b91a2f2a2761f086d94a8164",
+          "timesteps": 200000
+        }
+      ],
+      "complete": true,
+      "final": {
+        "adam_hash": "f91e638e6a4e3c32212db66c4aec4e520b1a4c60d2b3b8100730f022b266ef90",
+        "bytes": 1663572,
+        "copy_of_last_checkpoint": true,
+        "grid_quote_sha256": "c8af29f707aaf076de14f739c86192da109b656be655f6b73c1b38d529fb74ec",
+        "last_checkpoint_path": "results/raw/stage3/smoke/k01/s20000000/B/a01/ckpt_200000.zip",
+        "model_final_path": "results/raw/stage3/smoke/k01/s20000000/B/a01/model_final.zip",
+        "model_final_sha256": "e99e5b0cca7d0e61336d82c58c94a1e7ee6fef13b91a2f2a2761f086d94a8164",
+        "param_hash": "935143112f68385c58460ebf01755e3ffa489807a97b2b537156835587f8615d",
+        "timesteps": 200000
+      },
+      "key": "s20000000_B",
+      "moment_flags": [],
+      "replay_check": {
+        "compared": "per-episode rewards, deterministic_quotes on the raw market against model.predict in the environment chain of the arm (a cross-check, together with one wrapper map per step for B and D)",
+        "max_abs_difference": 0.0,
+        "passed": true,
+        "seed": 20000000,
+        "timesteps": 200000
+      },
+      "seed": 20000000,
+      "train_ok_sha256": "3f70444e8a9b44aee364c859502434408dff1071b14466f3705d8c7575b8f9b0",
+      "training_time": {
+        "guard_seconds": 11.863362100091763,
+        "max_workers_configured": 1,
+        "train_finished_utc": "2026-12-14T21:59:26Z",
+        "train_started_utc": "2026-12-14T21:59:14Z",
+        "train_window_seconds": 12,
+        "window_resolution_seconds": 1
+      }
+    },
+    {
+      "accepted_attempt": "a01",
+      "arm": "C",
+      "checkpoints": [
+        {
+          "adam_hash": null,
+          "bytes": 550669,
+          "file": "ckpt_0.zip",
+          "param_hash": "e77f0ee688a465c88a04a80036ccfad3af3f6061e45f36d62db1104006b65932",
+          "sha256": "ec18149d51a6746ea2bf08726dcf320bf0738d2de23443ff3972710266a88ff5",
+          "timesteps": 0
+        },
+        {
+          "adam_hash": "5ec32b35ed0b96ca6b2f116d8c4745d83bd7510c9273cc8b6a3d84d7c3053f5f",
+          "bytes": 1661349,
+          "file": "ckpt_100000.zip",
+          "param_hash": "8a9854c8a2854a898633e14326d00237fabc468a5f12655d636a4bac04a5db77",
+          "sha256": "a1d4cc97c356ac5ad8edf3825478a5fd4a7c78ba5f272ef31f709c0c6b7a6106",
+          "timesteps": 100000
+        },
+        {
+          "adam_hash": "dbafe1a7b8ffd4a8c6cd1d94e49f971fe4daa8b368307fc3e2847005d58f54e5",
+          "bytes": 1661354,
+          "file": "ckpt_200000.zip",
+          "param_hash": "a7b871a7555b1c98385e7ceeac8d071d9d38d451b07ae1bdaf00421d6a973e64",
+          "sha256": "3ce7a1c73e0b0dc00edec12e1bfc3e58cb96ea9df199c884f2cdd8c8d4853347",
+          "timesteps": 200000
+        }
+      ],
+      "complete": true,
+      "final": {
+        "adam_hash": "dbafe1a7b8ffd4a8c6cd1d94e49f971fe4daa8b368307fc3e2847005d58f54e5",
+        "bytes": 1661354,
+        "copy_of_last_checkpoint": true,
+        "grid_quote_sha256": "cb8e2989c7c29968df310d83e053f450b1b772edaf10160cec3e178e6f834cf5",
+        "last_checkpoint_path": "results/raw/stage3/smoke/k01/s20000000/C/a01/ckpt_200000.zip",
+        "model_final_path": "results/raw/stage3/smoke/k01/s20000000/C/a01/model_final.zip",
+        "model_final_sha256": "3ce7a1c73e0b0dc00edec12e1bfc3e58cb96ea9df199c884f2cdd8c8d4853347",
+        "param_hash": "a7b871a7555b1c98385e7ceeac8d071d9d38d451b07ae1bdaf00421d6a973e64",
+        "timesteps": 200000
+      },
+      "key": "s20000000_C",
+      "moment_flags": [],
+      "replay_check": {
+        "compared": "per-episode rewards, deterministic_quotes on the raw market against model.predict in the environment chain of the arm (a cross-check, together with one wrapper map per step for B and D)",
+        "max_abs_difference": 0.0,
+        "passed": true,
+        "seed": 20000000,
+        "timesteps": 200000
+      },
+      "seed": 20000000,
+      "train_ok_sha256": "740b24c016490c581267dd80735431e2fe1770c8464980dc55b8e5c1d816b3f0",
+      "training_time": {
+        "guard_seconds": 15.981689399981406,
+        "max_workers_configured": 1,
+        "train_finished_utc": "2026-12-14T21:58:14Z",
+        "train_started_utc": "2026-12-14T21:57:58Z",
+        "train_window_seconds": 16,
+        "window_resolution_seconds": 1
+      }
+    },
+    {
+      "accepted_attempt": "a01",
+      "arm": "D",
+      "checkpoints": [
+        {
+          "adam_hash": null,
+          "bytes": 550579,
+          "file": "ckpt_0.zip",
+          "param_hash": "6c39065dea1a642f6e84407d8fe48f975164b4b4ee78782f5cc79506460d2889",
+          "sha256": "839ddd238e1dca2d697d63ec4d2b85cc8c078b70026c4dc214371bcad831a27e",
+          "timesteps": 0
+        },
+        {
+          "adam_hash": "c4bbcda72906b56672ac6c8cc7fc7cc3108b79fd4a3c06eec59e1a324f175ec8",
+          "bytes": 1661259,
+          "file": "ckpt_100000.zip",
+          "param_hash": "38c5fa5031d100dd06e708bf176042472ba5979a426c55073e641ee2f379d817",
+          "sha256": "a1821c6e34527089f2c99338146c6210c80215ab88b69bb32289da2d275e2c71",
+          "timesteps": 100000
+        },
+        {
+          "adam_hash": "6dc777fb10e0d3ceecc597fc949a9226acd0c035e6de95f843ba96a1f4cc7aaf",
+          "bytes": 1661264,
+          "file": "ckpt_200000.zip",
+          "param_hash": "f6af5dfe0e6b1fb7b5cb1f4730c066d57c4bc1e7711cef78c4f44bedaed5dc10",
+          "sha256": "af509097eb65f7295a5e68ffe3389241198a6856bd381734993673affbaddceb",
+          "timesteps": 200000
+        }
+      ],
+      "complete": true,
+      "final": {
+        "adam_hash": "6dc777fb10e0d3ceecc597fc949a9226acd0c035e6de95f843ba96a1f4cc7aaf",
+        "bytes": 1661264,
+        "copy_of_last_checkpoint": true,
+        "grid_quote_sha256": "853ef2f0584647a1bde2e09a9aa41c3576b2500abd8630ff7a64ca048e2487ca",
+        "last_checkpoint_path": "results/raw/stage3/smoke/k01/s20000000/D/a01/ckpt_200000.zip",
+        "model_final_path": "results/raw/stage3/smoke/k01/s20000000/D/a01/model_final.zip",
+        "model_final_sha256": "af509097eb65f7295a5e68ffe3389241198a6856bd381734993673affbaddceb",
+        "param_hash": "f6af5dfe0e6b1fb7b5cb1f4730c066d57c4bc1e7711cef78c4f44bedaed5dc10",
+        "timesteps": 200000
+      },
+      "key": "s20000000_D",
+      "moment_flags": [],
+      "replay_check": {
+        "compared": "per-episode rewards, deterministic_quotes on the raw market against model.predict in the environment chain of the arm (a cross-check, together with one wrapper map per step for B and D)",
+        "max_abs_difference": 0.0,
+        "passed": true,
+        "seed": 20000000,
+        "timesteps": 200000
+      },
+      "seed": 20000000,
+      "train_ok_sha256": "443c9fabc92aaaea47579d84f9f4d819773d9aa04162b7fd05c3f24c4fa81ded",
+      "training_time": {
+        "guard_seconds": 16.416599399992265,
+        "max_workers_configured": 1,
+        "train_finished_utc": "2026-12-14T21:57:29Z",
+        "train_started_utc": "2026-12-14T21:57:12Z",
+        "train_window_seconds": 17,
+        "window_resolution_seconds": 1
+      }
+    }
+  ],
+  "runtime": {
+    "measured": {
+      "gym": "0.26.2",
+      "machine": "AMD64",
+      "numpy": "1.23.5",
+      "processor": "Intel64 Family 6 Model 198 Stepping 2, GenuineIntel",
+      "python": "3.10.22",
+      "release": "10",
+      "scipy": "1.15.3",
+      "stable_baselines3": "1.6.2",
+      "system": "Windows",
+      "thread_variables": {
+        "MKL_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1"
+      },
+      "torch": "2.14.1+cpu",
+      "torch_interop_threads": 24,
+      "torch_threads": 1,
+      "version": "10.0.26300"
+    },
+    "on_pin": true,
+    "platform": "Windows-10-10.0.26300-SP0"
+  },
+  "scan": {
+    "accepted": {
+      "s20000000_A": [
+        "a01",
+        "520d4cc4a99b7cbba48b196d1e29cd0c90cb9ef8624645bcfe53c1766bab36c3"
+      ],
+      "s20000000_B": [
+        "a01",
+        "3f70444e8a9b44aee364c859502434408dff1071b14466f3705d8c7575b8f9b0"
+      ],
+      "s20000000_C": [
+        "a01",
+        "740b24c016490c581267dd80735431e2fe1770c8464980dc55b8e5c1d816b3f0"
+      ],
+      "s20000000_D": [
+        "a01",
+        "443c9fabc92aaaea47579d84f9f4d819773d9aa04162b7fd05c3f24c4fa81ded"
+      ]
+    },
+    "batch_sha256": "102278e92c94b0d997486ad9ae4fa626ce0b8801e3cabc85ab8ef1cdc63cbca0",
+    "counts": {
+      "completed": 4
+    },
+    "problems": [],
+    "ready_for_eval": true
+  },
+  "schema": "stage3_dev_eval_slim",
+  "smoke_citation": null,
+  "source": {
+    "clean": true,
+    "dirty": [],
+    "files": {
+      "configs/seed_registry.json": {
+        "bytes": 23971,
+        "lf_sha256": "c26f0250e647d80c195a1c0b67a5be1a3c20235eb8cb0ee68b1ac1882c1945ab",
+        "raw_sha256": "c26f0250e647d80c195a1c0b67a5be1a3c20235eb8cb0ee68b1ac1882c1945ab"
+      },
+      "configs/stage3_calibration.json": {
+        "bytes": 16097,
+        "lf_sha256": "d4e483328db2c977e6aa39b87ba3990ed253817614796c3e31ff2242c3f534a2",
+        "raw_sha256": "d4e483328db2c977e6aa39b87ba3990ed253817614796c3e31ff2242c3f534a2"
+      },
+      "results/raw/stage3-gate/receipt_1f6ff4e.json": {
+        "bytes": 29186,
+        "lf_sha256": "5a89b36c6b844a14689965ebde709c62f38f56159fb33abcad45daed7ad31b6c",
+        "raw_sha256": "5a89b36c6b844a14689965ebde709c62f38f56159fb33abcad45daed7ad31b6c"
+      },
+      "scripts/check_env.py": {
+        "bytes": 9323,
+        "lf_sha256": "e854af190ade162f6831da8146c2d3162a8c21cdb91842f3a6c5f941df9c7d48",
+        "raw_sha256": "c8f8b71fa82f2e49f93eea1d2b67af311033fe07ba1b753139480f8d2dfd7374"
+      },
+      "scripts/eval_dev.py": {
+        "bytes": 75854,
+        "lf_sha256": "6a7ee7694eccdacd1958b368804f8304eccf6a846ad630cb58bfcd131058e028",
+        "raw_sha256": "6a7ee7694eccdacd1958b368804f8304eccf6a846ad630cb58bfcd131058e028"
+      },
+      "scripts/ppo_pilot.py": {
+        "bytes": 10901,
+        "lf_sha256": "0663347665ea53eebbc4bf014826d531237394a5ba58921a9ee7eb4e03f681e3",
+        "raw_sha256": "2ab22305f6051c745c3284179c1b3ea071fa1834d1dff5235799183aea7d26fb"
+      },
+      "scripts/ppo_train.py": {
+        "bytes": 45149,
+        "lf_sha256": "d472be8e1f0245a7cc6270acd61f7d0c5818946ae7dfcf715589669a6f3b17cb",
+        "raw_sha256": "02dfc7e379704a1d996fd4b40b7eb28368d41f8139eb286963edcf2990b86a62"
+      },
+      "scripts/reproduce_cj.py": {
+        "bytes": 16136,
+        "lf_sha256": "d09077e40fbbed98417b38a35ac6613025ff683d577f7ecbabb65e67e302397d",
+        "raw_sha256": "40d44eec02dabf27b3d54bdd6d8ee094d0ab6f9c70ae7d36992c0ba93acd2546"
+      },
+      "scripts/train_arms.py": {
+        "bytes": 90749,
+        "lf_sha256": "a81042f149c82dc4ec9479a7e07748df48ecaa1f332c9638b8743989d3e0a969",
+        "raw_sha256": "a81042f149c82dc4ec9479a7e07748df48ecaa1f332c9638b8743989d3e0a969"
+      },
+      "src/action_maps.py": {
+        "bytes": 81722,
+        "lf_sha256": "a0e4aaa85f6379707c51553b116f6e2f58ede8b22ad73999b552f139e5dc1917",
+        "raw_sha256": "a0e4aaa85f6379707c51553b116f6e2f58ede8b22ad73999b552f139e5dc1917"
+      },
+      "src/arm_factory.py": {
+        "bytes": 81673,
+        "lf_sha256": "33f166b47de71a1e0c43247e19f46ba5cf72f11bb5061758b61e3faf88686292",
+        "raw_sha256": "33f166b47de71a1e0c43247e19f46ba5cf72f11bb5061758b61e3faf88686292"
+      },
+      "src/calibration.py": {
+        "bytes": 150106,
+        "lf_sha256": "65c41e63cc7247e930853b2aa0d2457a2b183dc7d9a4df80ced593847456d5c3",
+        "raw_sha256": "65c41e63cc7247e930853b2aa0d2457a2b183dc7d9a4df80ced593847456d5c3"
+      },
+      "src/numerical_guards.py": {
+        "bytes": 107135,
+        "lf_sha256": "3dfd3dbd12b0e6be4f4a7ca67ee518f552f876c8583da0dca12d19668f3adddd",
+        "raw_sha256": "3dfd3dbd12b0e6be4f4a7ca67ee518f552f876c8583da0dca12d19668f3adddd"
+      },
+      "src/run_ledger.py": {
+        "bytes": 302510,
+        "lf_sha256": "e6409402de775abb9fdb20f6d0cf64d588f248bce873418e0f8bfab4cb8a10b4",
+        "raw_sha256": "e6409402de775abb9fdb20f6d0cf64d588f248bce873418e0f8bfab4cb8a10b4"
+      },
+      "src/seed_registry.py": {
+        "bytes": 17989,
+        "lf_sha256": "86ab7e600a7ddc2e4236b10fc1650eb21c2b3ea1abf2f8658bd61dc746e9071b",
+        "raw_sha256": "86ab7e600a7ddc2e4236b10fc1650eb21c2b3ea1abf2f8658bd61dc746e9071b"
+      },
+      "src/symmetric_policy.py": {
+        "bytes": 147403,
+        "lf_sha256": "c4b9b17fd9ca7aa88d40aaa1128e9e4e9b716ba8668dbebce3d533a51bdc20fc",
+        "raw_sha256": "c4b9b17fd9ca7aa88d40aaa1128e9e4e9b716ba8668dbebce3d533a51bdc20fc"
+      },
+      "src/train_worker.py": {
+        "bytes": 57990,
+        "lf_sha256": "f49e7c828f454a78f588e6b013744d5965aacfd2fc1e6f648631c6b08c434833",
+        "raw_sha256": "f49e7c828f454a78f588e6b013744d5965aacfd2fc1e6f648631c6b08c434833"
+      }
+    },
+    "head_commit": "1eab668e86554a50f297c544235ba3ceb13bf039",
+    "mbt_gym_clean": true,
+    "mbt_gym_commit": "1e1aa38ca35c4fa472777e3574f9c907f89bb5b0"
+  },
+  "started_utc": "2026-12-14T22:12:41Z",
+  "verdict": "DIAGNOSTIC",
+  "version": 1
+}

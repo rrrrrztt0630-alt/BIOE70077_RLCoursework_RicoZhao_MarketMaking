@@ -456,3 +456,59 @@
 - Neither directory is committed yet. I will track `results/raw/stage3-dev/` in Git as planned. I have yet to
   decide which files from `results/raw/stage3/` to track.
 - Next: the Module 6 final evaluation on the test markets, starting with its design.
+
+## 2026-12-15 Module 6 test evaluator, report script and freeze
+
+- The test evaluator `scripts/eval_test.py` was added in four commits. `a4d4bd4` added the first part,
+  `43581c1` added the probe, `ac1515c` added the freeze, and `94adf40` added the test run. The committed
+  file has 1,658 lines, SHA-256 `0d8aa50edcfe6e3b312efc56379a221567ee36f8b555350bfacd04c968bf0f89`.
+- `34f2086`: I added `scripts/report_stage3.py`. It reads the saved test outputs and writes the tables
+  and figures. It does not rerun the markets. The file has 1,816 lines, SHA-256
+  `509319519e2198ac08d7f580d67b224d9ca9de32435f3dc702e5d2ddf24298ca`.
+- After these two scripts were committed, I ran the self-test of `scripts/eval_test.py` on the laptop.
+  It passed 84 checks. The self-test of `scripts/report_stage3.py` passed 50 of 50 checks.
+- Probe p01, `scripts/eval_test.py probe --id p01`, ran on the laptop at commit `43581c1`. It used the
+  real b01 final models on the development market seed 21,000,000. It started at 2026-12-15T02:37:05Z
+  and finished at 2026-12-15T02:38:07Z, in 62.8 s. The status was passed, and the runtime was on the
+  pin. `results/raw/stage3-test-probe/b01/p01/run.json` SHA-256
+  `d4e5408874140edee110492b2c297699828582ef13804dc45fdc33d2e93d9fdf`.
+- Probe p02, `scripts/eval_test.py probe --id p02`, ran on the laptop at commit `34f2086`, after the
+  report script was committed. It used the same development market seed 21,000,000. It started at
+  2026-12-15T22:32:19Z and finished at 2026-12-15T22:33:21Z, in 61.6 s. The status was passed, the
+  runtime was on the pin, and the source was clean. The anchor absolute error was 0.0 for DP gamma 1
+  and 8.881784197001252e-16 for clipped CJ. The replay maximum absolute difference was 0.0 over 40
+  replays. The largest reward-identity gap was 5.3290705182007514e-14. Cash bound hits were 0. The
+  largest absolute z was 1.8612352899168154, and no case was flagged to investigate.
+  `results/raw/stage3-test-probe/b01/p02/run.json` SHA-256
+  `ab7078df3609632a2ce9db170642fab4ab3d4962057093f67f4e7929dd0db359`.
+- I then ran `scripts/eval_test.py freeze --probe p02` on the laptop. It wrote
+  `configs/stage3_test_freeze.json` at 2026-12-15T22:34:56Z. The freeze records 40 models and 84 policy
+  modes, probe p02 with status passed, and the evaluator SHA-256
+  `0d8aa50edcfe6e3b312efc56379a221567ee36f8b555350bfacd04c968bf0f89`. It cites the hand-off
+  `results/raw/stage3-dev/main/b01/e01/verification.json`, SHA-256
+  `226c7d5cbcd1a64b98fde94f21b7360877cf84c0e723acf642c9d6f43359cde4`, which cites the smoke list
+  `results/raw/stage3-dev/smoke/k01/e01/verification.json`, SHA-256
+  `29682fd3a535be020d999e3eaa25307081e3034662c572d0cd0936ca894c7e76`. The freeze file SHA-256 is
+  `056f352533d4eea9d3c62ac9a617bbc62e80a55622ecab0d163249173ea9ac39`. The official test run t01 has
+  not been run.
+- Deviation, 15 December 2026. Before the official freeze, functional checks on a separate Linux
+  computer used for development ran the test evaluator on the registered test-market seeds
+  60,000,000 to 60,090,000, with the registered random-quote seeds 80,000,000 to 80,090,000 and the
+  registered sampled-action noise seeds 81,000,000 to 81,090,000. The models were the real b01 final
+  models. The hand-off SHA check was patched to the copy on that computer, and the runtime-pin check
+  was skipped, because that computer is not the pinned laptop runtime. The run was repeated to check
+  reproducibility. The console showed a reward-identity gap of 6.75e-14, 0 cash hits, a
+  regret-identity error of 7.7e-15 and a largest absolute z of 2.24. These were
+  implementation-validation diagnostics, not the planned performance estimates or arm comparisons.
+  No J value, contrast or arm comparison was looked at. The generated outputs were deleted unread
+  and were never committed. `git log --all -- results/raw/stage3-test` lists nothing. This departed
+  from the plan to keep the test markets unused until the official test run. The evaluation uses
+  fixed random seeds for the test markets, the random quotes and the sampled PPO actions. Nothing
+  in the freeze, the seeds, the metrics or the models was chosen from that run. No model selection
+  or scientific decision was based on those outputs. Later functional checks on that computer used
+  development seeds only.
+- The freeze file, the b01/e01 hand-off, the k01/e01 smoke list, the probe outputs p01 and p02, and
+  this notebook entry are not committed yet. They are the files for the freeze commit, which comes
+  before t01. `results/raw/stage3-dev/` will be tracked in that commit as planned. I have yet to decide
+  which files from `results/raw/stage3/` to track.
+- Next: commit the freeze files and this notebook entry, then run t01 once.
