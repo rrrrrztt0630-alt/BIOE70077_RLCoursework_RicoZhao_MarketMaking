@@ -512,3 +512,39 @@
   before t01. `results/raw/stage3-dev/` will be tracked in that commit as planned. I have yet to decide
   which files from `results/raw/stage3/` to track.
 - Next: commit the freeze files and this notebook entry, then run t01 once.
+
+## 2026-12-16 Module 6 official test and report
+
+- After the freeze commit `4135909` (2026-12-16 00:42:27 UTC), I ran
+  `scripts/eval_test.py run --id t01` once on the laptop. It started at
+  2026-12-16T00:44:18Z and finished at 2026-12-16T00:48:47Z, in 269.6 s. The status
+  was passed. The runtime was on the pin, and the source was clean. The run covered
+  40 final models and 84 policy modes on 10 test markets, with 1,000 episodes per
+  mode per market, 840,000 episodes in all.
+- The largest reward-identity gap was 6.750e-14. Cash bound hits were 0. The largest
+  regret-identity error was 7.605e-15. 800 cells were checked. The largest absolute
+  z was 2.24 over 44 policies, and no absolute z was above 3.
+  `results/raw/stage3-test/b01/t01/run.json` has SHA-256
+  `41099c7c5fa59ee9576183f55361e3ae83ecaa2beeaaaf26462d7ee3d26c5f04`.
+- I committed the 16 raw output files under `results/raw/stage3-test/b01/t01/` in
+  `31a3608` (2026-12-16 01:01:18 UTC). That folder is the only test run under
+  `results/raw/stage3-test/b01/`.
+- I then ran `scripts/report_stage3.py --id t01`. The report reads the saved outputs
+  and does not rerun the markets. It checked all 15 outputs and matched all 40 model
+  grid hashes. `checks.json` records that the report is official, that the markets
+  are the test markets, and that there are no warnings or notes. It wrote 26 files
+  in `results/reports/stage3/b01/t01/` and 8 files in `figures/stage3/b01/t01/`.
+- Across the 10 paired training seeds, the mean difference in exact J_1 (D minus A)
+  was -0.0143802, with sample SD 0.0789803. The 95% paired t interval is
+  [-0.0708753, 0.042115], with t = 2.262 and df 9. The interval includes zero, so
+  the primary result is inconclusive. The interval is compatible with effects from
+  -0.0708753 to 0.042115. This is not evidence that the arms are equal. The
+  leave-one-out range of the mean is [-0.0369325, -0.00785093]. On 7 of the 10 seed
+  pairs, D was below A.
+- The other contrasts are descriptive and are not the primary result. Among the
+  four arms, Arm C had the highest mean exact J_1, 4.971. The descriptive interval
+  for C minus A is [0.03236, 0.09562].
+- t01 was not rerun, and no training seed was dropped.
+- The report files and the figure files are not committed yet. I have yet to decide
+  which files from `results/raw/stage3/` to track.
+- Next: commit the report files, the figure files and this notebook entry.

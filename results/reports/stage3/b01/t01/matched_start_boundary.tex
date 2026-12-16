@@ -1,0 +1,31 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Matched start: initial depths and boundary frequencies per arm, mean (SD) over ten seeds}
+\begin{tabular}{lrrrr}
+\hline
+Quantity & Arm A & Arm B & Arm C & Arm D \\
+\hline
+Deterministic bid depth, mean & 0.00062 (0.00066) & 0.261 (0.00026) & 0.000479 (0.00058) & 0.261 (0.00014) \\
+Deterministic ask depth, mean & 0.000951 (0.00066) & 0.261 (0.00022) & 0.000479 (0.00058) & 0.261 (0.00014) \\
+Bid exactly 0, deterministic & 0.587 (0.19) & 0 (0) & 0.634 (0.2) & 0 (0) \\
+Bid exactly 0, sampled & 0.5 (0.00023) & 0 (0) & 0.5 (0.00017) & 0 (0) \\
+Bid near 0, deterministic & 0.587 (0.18) & 0 (0) & 0.634 (0.2) & 0 (0) \\
+Bid near 0, sampled & 0.5 (0.00023) & 3.15e-05 (0) & 0.5 (0.00017) & 3.15e-05 (0) \\
+Bid exactly h, deterministic & 0 (0) & 0 (0) & 0 (0) & 0 (0) \\
+Bid exactly h, sampled & 2.39e-06 (4.6e-07) & 0 (0) & 2.5e-06 (5.2e-07) & 0 (0) \\
+Bid near h, deterministic & 0 (0) & 0 (0) & 0 (0) & 0 (0) \\
+Bid near h, sampled & 2.39e-06 (4.6e-07) & 0 (0) & 2.5e-06 (5.2e-07) & 0 (0) \\
+Ask exactly 0, deterministic & 0.487 (0.2) & 0 (0) & 0.634 (0.2) & 0 (0) \\
+Ask exactly 0, sampled & 0.5 (0.00029) & 0 (0) & 0.5 (0.00016) & 0 (0) \\
+Ask near 0, deterministic & 0.487 (0.2) & 0 (0) & 0.634 (0.2) & 0 (0) \\
+Ask near 0, sampled & 0.5 (0.00029) & 3.44e-05 (5.2e-07) & 0.5 (0.00016) & 3.45e-05 (4.6e-07) \\
+Ask exactly h, deterministic & 0 (0) & 0 (0) & 0 (0) & 0 (0) \\
+Ask exactly h, sampled & 0 (0) & 0 (0) & 0 (0) & 0 (0) \\
+Ask near h, deterministic & 0 (0) & 0 (0) & 0 (0) & 0 (0) \\
+Ask near h, sampled & 0 (0) & 0 (0) & 0 (0) & 0 (0) \\
+\hline
+\end{tabular}
+\par\footnotesize Fixed step-0 probe frequencies from e01 moments.json, not weighted by market occupancy. Deterministic rates are over 900 states per side, sampled rates over 921,600 draws per side.
+\par\footnotesize Near includes the exact hits. Arm A's exact mass at depth 0 cannot be reproduced by the smooth map of Arms B and D and is reported as a known difference.
+\end{table}

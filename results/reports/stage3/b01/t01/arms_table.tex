@@ -1,0 +1,31 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Four arms and baselines: exact J, deficits and MC metrics (deterministic policies; the sampled-policy reward is shown separately)}
+\begin{tabular}{lrrrrrrrr}
+\hline
+Metric & Arm A & Arm B & Arm C & Arm D & DP gamma 1 & Clipped CJ & Fixed depth 1 & Random U(0, h) \\
+\hline
+Exact J\_1 & 4.907 (0.054) & 4.879 (0.03) & 4.971 (0.072) & 4.893 (0.041) & 5.156 & 5.156 & 2.221 & -0.307 \\
+ & [4.869, 4.946] & [4.858, 4.9] & [4.92, 5.022] & [4.864, 4.922] &  &  &  &  \\
+Exact J\_0.99 & 2.915 (0.027) & 2.866 (0.02) & 2.95 (0.032) & 2.878 (0.032) & 3.057 & 3.058 & 1.593 & -0.08477 \\
+ & [2.896, 2.934] & [2.851, 2.881] & [2.927, 2.973] & [2.855, 2.901] &  &  &  &  \\
+J\_1 deficit to DP gamma 1 & 0.2488 (0.054) & 0.2773 (0.03) & 0.1849 (0.072) & 0.2632 (0.041) & 0 & 0.0005401 & 2.935 & 5.463 \\
+ & [0.2102, 0.2875] & [0.2561, 0.2985] & [0.1336, 0.2361] & [0.2341, 0.2924] &  &  &  &  \\
+J\_0.99 deficit to the gamma 0.99 optimum & 0.1574 (0.027) & 0.2063 (0.02) & 0.1223 (0.032) & 0.1939 (0.032) & 0.01526 & 0.01433 & 1.479 & 3.157 \\
+ & [0.1384, 0.1764] & [0.1917, 0.2209] & [0.09969, 0.1449] & [0.1708, 0.2169] &  &  &  &  \\
+MC reward & 4.891 (0.056) & 4.855 (0.027) & 4.951 (0.071) & 4.871 (0.038) & 5.138 (0.12) & 5.137 (0.12) & 2.249 (0.14) & -0.2502 (0.15) \\
+ & [4.851, 4.931] & [4.836, 4.874] & [4.9, 5.003] & [4.843, 4.898] & [5.055, 5.221] & [5.051, 5.223] & [2.151, 2.348] & [-0.3609, -0.1395] \\
+MC PnL & 6.094 (0.058) & 5.909 (0.049) & 6.163 (0.048) & 5.911 (0.077) & 6.441 (0.11) & 6.446 (0.12) & 7.326 (0.12) & 4.097 (0.06) \\
+ & [6.053, 6.136] & [5.874, 5.944] & [6.128, 6.197] & [5.855, 5.966] & [6.361, 6.521] & [6.364, 6.529] & [7.24, 7.413] & [4.054, 4.14] \\
+MC mean \textbar{}q\textbar{} & 1.192 (0.043) & 1.048 (0.023) & 1.195 (0.059) & 1.041 (0.031) & 1.25 (0.014) & 1.252 (0.015) & 2.587 (0.034) & 2.429 (0.038) \\
+ & [1.161, 1.222] & [1.032, 1.065] & [1.153, 1.238] & [1.019, 1.063] & [1.24, 1.26] & [1.242, 1.263] & [2.563, 2.612] & [2.402, 2.456] \\
+MC \textbar{}q\_T\textbar{} & 0.9462 (0.048) & 0.7795 (0.034) & 0.9573 (0.057) & 0.7517 (0.04) & 1.254 (0.025) & 1.256 (0.022) & 2.968 (0.059) & 2.671 (0.068) \\
+ & [0.912, 0.9803] & [0.7554, 0.8036] & [0.9164, 0.9982] & [0.7234, 0.7799] & [1.236, 1.272] & [1.24, 1.271] & [2.926, 3.01] & [2.622, 2.72] \\
+MC reward, sampled policy (descriptive) & 4.206 (0.032) & 3.531 (0.017) & 4.3 (0.039) & 3.535 (0.019) & n/a & n/a & n/a & n/a \\
+ & [4.183, 4.228] & [3.519, 3.543] & [4.271, 4.328] & [3.521, 3.549] &  &  &  &  \\
+\hline
+\end{tabular}
+\par\footnotesize PPO arms: mean, sample SD and 95\% t interval across ten training seeds on the same markets (t = 2.262, df 9). Fixed baselines, MC metrics: sample SD and 95\% t interval across the ten market means (market-to-market sampling). Exact baseline values have no sampling interval. The two kinds of interval reflect different sources of variation; their overlap says nothing about a difference between arms. Arm comparisons use the paired-difference interval.
+\par\footnotesize random\_uniform has no deterministic quote table, so its regret, S/C split, bound rates and quote diagnostics are n/a; its J\_1 deficit is derived as J\_1(DP gamma 1) - J\_1(random).
+\end{table}

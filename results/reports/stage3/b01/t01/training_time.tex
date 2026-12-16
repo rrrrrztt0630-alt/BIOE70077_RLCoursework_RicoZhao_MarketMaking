@@ -1,0 +1,16 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Wall-clock training window per run (seconds), per arm over ten seeds}
+\begin{tabular}{lrrrr}
+\hline
+Arm & Mean & SD & Min & Max \\
+\hline
+Arm A & 666.8 & 32.7 & 581 & 698 \\
+Arm B & 678.4 & 13.8 & 657 & 699 \\
+Arm C & 959.6 & 42 & 870 & 1015 \\
+Arm D & 960.5 & 38.7 & 874 & 1013 \\
+\hline
+\end{tabular}
+\par\footnotesize Runs trained in parallel (4 workers); timestamps have 1 s resolution, so the windows are not summed into a batch time.
+\end{table}

@@ -1,0 +1,9 @@
+Confirmatory analysis: D - A on exact J_1, paired by training seed.
+Mean -0.0143802, sample SD 0.0789803, 95% paired t interval [-0.0708753, 0.042115] (t = 2.262, df 9, 10 seed pairs).
+Leave-one-out range of the mean: [-0.0369325, -0.00785093].
+Per-seed differences: 6000: -0.0302393, 7000: -0.0636521, 8000: 0.00895747, 9000: -0.0595682, 10000: 0.188591, 11000: 0.0203741, 12000: -0.0556558, 13000: -0.00789081, 14000: -0.0715744, 15000: -0.0731433.
+Verdict: inconclusive.
+The interval is compatible with effects from -0.0708753 to 0.042115. A gain larger than 0.042115 or a loss larger than 0.0708753 is not supported by the data. This is not evidence that the arms are equal.
+
+Descriptive; nominal 95% intervals; no multiplicity adjustment. Only D - A on exact J_1 is confirmatory.
+The interval assumes independent seeds and normal differences.

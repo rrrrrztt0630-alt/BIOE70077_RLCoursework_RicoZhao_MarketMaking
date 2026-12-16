@@ -1,0 +1,59 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Diagnostics: arm mean (SD across ten training seeds); baselines exact}
+\begin{tabular}{lrrrrrrrr}
+\hline
+Metric & Arm A & Arm B & Arm C & Arm D & DP gamma 1 & Clipped CJ & Fixed depth 1 & Random U(0, h) \\
+\hline
+Spread error E\textbar{}S\textbar{}, uniform weights & 0.2087 (0.041) & 0.06712 (0.022) & 0.1664 (0.039) & 0.04865 (0.03) & 0 & 0.008323 & 0.1303 & n/a \\
+Spread error E\textbar{}S\textbar{}, own weights & 0.2674 (0.039) & 0.05285 (0.018) & 0.2168 (0.043) & 0.04776 (0.032) & 0 & 0.008484 & 0.1331 & n/a \\
+Spread error E\textbar{}S\textbar{}, dp weights & 0.2606 (0.042) & 0.05661 (0.019) & 0.212 (0.047) & 0.04767 (0.031) & 0 & 0.008487 & 0.1314 & n/a \\
+Centre error E\textbar{}C\textbar{}, uniform weights & 0.1243 (0.022) & 0.2634 (0.03) & 0.1061 (0.014) & 0.265 (0.039) & 0 & 0.002505 & 0.4837 & n/a \\
+Centre error E\textbar{}C\textbar{}, own weights & 0.0789 (0.014) & 0.2159 (0.023) & 0.06159 (0.012) & 0.2016 (0.025) & 0 & 0.001998 & 0.4773 & n/a \\
+Centre error E\textbar{}C\textbar{}, dp weights & 0.08694 (0.017) & 0.2454 (0.029) & 0.06818 (0.011) & 0.2386 (0.034) & 0 & 0.001997 & 0.3355 & n/a \\
+Spread share of squared error, uniform weights & 0.5925 (0.1) & 0.06359 (0.034) & 0.5152 (0.11) & 0.03009 (0.025) & n/a & 0.8556 & 0.05091 & n/a \\
+Spread share of squared error, own weights & 0.8454 (0.043) & 0.06097 (0.03) & 0.8065 (0.046) & 0.04442 (0.039) & n/a & 0.8874 & 0.05337 & n/a \\
+Spread share of squared error, dp weights & 0.7994 (0.063) & 0.05555 (0.029) & 0.7541 (0.069) & 0.03523 (0.031) & n/a & 0.8875 & 0.08516 & n/a \\
+Figure 3 MAE vs clipped CJ (k = 50, \textbar{}q\textbar{} \textless{}= 3) & 0.1973 (0.034) & 0.1981 (0.023) & 0.1563 (0.045) & 0.191 (0.04) & 0.01095 & 0 & 0.5875 & n/a \\
+Figure 3 cells: mean \textbar{}S\textbar{} vs DP & 0.1925 (0.039) & 0.06692 (0.027) & 0.1546 (0.039) & 0.03778 (0.024) & 0 & 0.01095 & 0.1506 & n/a \\
+Figure 3 cells: mean \textbar{}C\textbar{} vs DP & 0.05472 (0.017) & 0.1831 (0.029) & 0.03492 (0.032) & 0.1854 (0.04) & 0 & 0.002421 & 0.5611 & n/a \\
+Reflection asymmetry, mean (own occupancy) & 0.08911 (0.045) & 0.1342 (0.049) & 0 (0) & 0 (0) & 6.042e-16 & 7.533e-15 & 0 & n/a \\
+Reflection asymmetry, mean (uniform) & 0.1094 (0.06) & 0.1383 (0.047) & 0 (0) & 0 (0) & 6.232e-16 & 7.142e-15 & 0 & n/a \\
+Reflection asymmetry, max (unweighted) & 0.2691 (0.13) & 0.3515 (0.12) & 0 (0) & 0 (0) & 5.329e-15 & 6.484e-14 & 0 & n/a \\
+Mean \textbar{}c(k, 0)\textbar{} (own occupancy at q = 0) & 0.03119 (0.02) & 0.0712 (0.037) & 0 (0) & 0 (0) & 3.142e-16 & 4.549e-15 & 0 & n/a \\
+Boundary rate bid near 0 & 0.02048 (0.014) & 0 (0) & 0.01886 (0.014) & 0 (0) & 0 & 0 & 0 & n/a \\
+Boundary rate bid near h & 0 (0) & 0 (0) & 0 (0) & 0 (0) & 0 & 0 & 0 & n/a \\
+Boundary rate bid at 0 & 0.02048 (0.014) & 0 (0) & 0.01886 (0.014) & 0 (0) & 0 & 0 & 0 & n/a \\
+Boundary rate bid at h & 0 (0) & 0 (0) & 0 (0) & 0 (0) & 0 & 0 & 0 & n/a \\
+Boundary rate ask near 0 & 0.01856 (0.0093) & 0 (0) & 0.01886 (0.014) & 0 (0) & 0 & 0 & 0 & n/a \\
+Boundary rate ask near h & 0 (0) & 0 (0) & 0 (0) & 0 (0) & 0 & 0 & 0 & n/a \\
+Boundary rate ask at 0 & 0.01856 (0.0093) & 0 (0) & 0.01886 (0.014) & 0 (0) & 0 & 0 & 0 & n/a \\
+Boundary rate ask at h & 0 (0) & 0 (0) & 0 (0) & 0 (0) & 0 & 0 & 0 & n/a \\
+sigmoid(u): the map reached its float32 endpoint & n/a & 0 (0) & n/a & 0 (0) & n/a & n/a & n/a & n/a \\
+tanh(v): the map reached its float32 endpoint & n/a & 0 (0) & n/a & 0 (0) & n/a & n/a & n/a & n/a \\
+Sampled clipping rate bid below 0 & 0.05986 (0.014) & n/a & 0.0567 (0.01) & n/a & n/a & n/a & n/a & n/a \\
+Sampled clipping rate bid above h & 9e-07 (1.4e-06) & n/a & 0 (0) & n/a & n/a & n/a & n/a & n/a \\
+Sampled clipping rate ask below 0 & 0.05775 (0.0046) & n/a & 0.05722 (0.01) & n/a & n/a & n/a & n/a & n/a \\
+Sampled clipping rate ask above h & 4.4e-06 (9.8e-06) & n/a & 4e-07 (5.2e-07) & n/a & n/a & n/a & n/a & n/a \\
+Regret, total & 0.2488 (0.054) & 0.2773 (0.03) & 0.1849 (0.072) & 0.2632 (0.041) & 0 & 0.0005401 & 2.935 & n/a \\
+Regret, core \textbar{}q\textbar{} \textless{}= 3 & 0.2438 (0.054) & 0.2662 (0.03) & 0.1801 (0.07) & 0.2552 (0.042) & 0 & 0.0002629 & 0.9027 & n/a \\
+Regret, non-core (total - core) & 0.00503 (0.0023) & 0.01108 (0.0032) & 0.00477 (0.0021) & 0.007977 (0.0023) & 0 & 0.0002772 & 2.032 & n/a \\
+Regret, last 20 steps & 0.1003 (0.016) & 0.1035 (0.01) & 0.07638 (0.015) & 0.109 (0.01) & 0 & 9.977e-06 & 0.1228 & n/a \\
+Regret, first 80 steps (total - last 20) & 0.1485 (0.039) & 0.1738 (0.02) & 0.1085 (0.058) & 0.1542 (0.031) & 0 & 0.0005302 & 2.812 & n/a \\
+Regret share, core & 0.9787 (0.013) & 0.9597 (0.012) & 0.9735 (0.0098) & 0.9682 (0.013) & n/a & 0.4868 & 0.3075 & n/a \\
+Regret share, last 20 steps & 0.4068 (0.029) & 0.3736 (0.012) & 0.432 (0.068) & 0.4182 (0.031) & n/a & 0.01847 & 0.04184 & n/a \\
+Regret weighted by DP occupancy & 0.2598 (0.052) & 0.3569 (0.04) & 0.1985 (0.069) & 0.3437 (0.058) & 0 & 0.0005296 & 1 & n/a \\
+Final latent log SD, coordinate 0 & -0.5738 (0.012) & -0.5317 (0.0089) & -0.6419 (0.011) & -0.5296 (0.0073) & n/a & n/a & n/a & n/a \\
+Final latent log SD, coordinate 1 & -0.5706 (0.016) & -0.2609 (0.012) & -0.6419 (0.011) & -0.2628 (0.011) & n/a & n/a & n/a & n/a \\
+Latent log SD range over the grid & 0 (0) & 0 (0) & 0 (0) & 0 (0) & n/a & n/a & n/a & n/a \\
+Executed bid SD (state mean) & 0.4884 (0.022) & 0.6891 (0.015) & 0.458 (0.018) & 0.7151 (0.02) & n/a & n/a & n/a & n/a \\
+Executed ask SD (state mean) & 0.4954 (0.012) & 0.6904 (0.03) & 0.4589 (0.018) & 0.7138 (0.02) & n/a & n/a & n/a & n/a \\
+Executed bid SD (pooled) & 0.923 (0.056) & 1.094 (0.066) & 0.8945 (0.034) & 1.123 (0.04) & n/a & n/a & n/a & n/a \\
+Executed ask SD (pooled) & 0.9288 (0.065) & 1.094 (0.079) & 0.8944 (0.034) & 1.122 (0.04) & n/a & n/a & n/a & n/a \\
+\hline
+\end{tabular}
+\par\footnotesize Saturation is defined for Arms B and D only (the bounded map); clipping for Arms A and C only.
+\par\footnotesize random\_uniform has no deterministic quote table, so its regret, S/C split, bound rates and quote diagnostics are n/a; its J\_1 deficit is derived as J\_1(DP gamma 1) - J\_1(random).
+\par\footnotesize dp\_gamma\_1 shares are n/a: zero denominator, the DP policy is its own reference.
+\end{table}
