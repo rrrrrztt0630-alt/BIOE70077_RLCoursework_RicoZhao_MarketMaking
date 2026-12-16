@@ -1,0 +1,57 @@
+{
+  "anchor_max_abs_difference": 0.0,
+  "depths_set_to_bound": 0,
+  "finished_utc": "2026-12-16T19:23:36Z",
+  "h": 4.605170249938965,
+  "inputs": {
+    "exact": {
+      "path": "results/raw/stage3-test/b01/t01/exact.csv",
+      "sha256": "70b5a8f608b4b5a63489113022c753fa7a4a3093ca145ca562fbdc5d60f96215"
+    },
+    "policy_tables": {
+      "path": "results/raw/stage3-test/b01/t01/policy_tables.csv.gz",
+      "sha256": "45b8b900013759474dec445fd4edfdb5c376f5face966a4ccb25fed5ca195251"
+    }
+  },
+  "last_20_check_max_error": 6.293576770843856e-15,
+  "outputs": [
+    {
+      "bytes": 1027,
+      "file": "anchor.csv",
+      "file_sha256": "7561965c89fac1bb268080db990e7172f8c3c38987dc17cc9a8dd61857206f16",
+      "rows": 20,
+      "text_sha256": "7561965c89fac1bb268080db990e7172f8c3c38987dc17cc9a8dd61857206f16"
+    },
+    {
+      "bytes": 13247,
+      "file": "swap_seeds.csv",
+      "file_sha256": "26abf429e77e1e2b503bbde00bb69590976e0311665a2334451bf0f61af751a7",
+      "rows": 60,
+      "text_sha256": "26abf429e77e1e2b503bbde00bb69590976e0311665a2334451bf0f61af751a7"
+    },
+    {
+      "bytes": 5849,
+      "file": "swap_summary.csv",
+      "file_sha256": "0a4fe85a472ac5b9be0cb9a342b94710183a9ea334881f812b9adee00c063f87",
+      "rows": 54,
+      "text_sha256": "0a4fe85a472ac5b9be0cb9a342b94710183a9ea334881f812b9adee00c063f87"
+    },
+    {
+      "bytes": 34801,
+      "file": "bias_C_core.csv",
+      "file_sha256": "a7d54078ba69bbdd3c5b4555c23433dfbf81ba4ed4c080e05e990c5b2d12efaf",
+      "rows": 700,
+      "text_sha256": "a7d54078ba69bbdd3c5b4555c23433dfbf81ba4ed4c080e05e990c5b2d12efaf"
+    }
+  ],
+  "schema": "stage3_swap_t01",
+  "source": {
+    "scripts/dp_reference.py": "fa76c86133db5a92bd2947660198a595ae599eac06bac004b09d02c709c6ec0c",
+    "scripts/eval_test.py": "0d8aa50edcfe6e3b312efc56379a221567ee36f8b555350bfacd04c968bf0f89",
+    "scripts/report_stage3.py": "509319519e2198ac08d7f580d67b224d9ca9de32435f3dc702e5d2ddf24298ca",
+    "scripts/swap_t01.py": "a63ffd88b5be66a5adefb19c5d921e7ee9efe1b753adcebb4a51f86f442f8569"
+  },
+  "started_utc": "2026-12-16T19:23:30Z",
+  "timing_seconds": 5.4,
+  "version": 1
+}

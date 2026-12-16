@@ -1,0 +1,55 @@
+swap,window,centre,half_spread,reference,measure,n,mean,sd,label
+1,all,C,D,C,J_1_combined,10,5.0898030550239897,0.013791968064974494,
+1,all,C,D,C,J_1_reference,10,4.9712154368047212,0.071654737414688183,
+1,all,C,D,C,J_1_difference,10,0.11858761821926703,0.063408122139392495,
+1,all,C,D,C,regret_first_80_combined,10,0.025139059724419842,0.017389027843757118,
+1,all,C,D,C,regret_last_20_combined,10,0.041125118276641316,0.0074931911598456764,
+1,all,C,D,C,regret_first_80_reference,10,0.10846894553124808,0.058335142283049923,
+1,all,C,D,C,regret_last_20_reference,10,0.076382850689080115,0.014934201335299383,
+1,all,C,D,C,projection_share,10,0.020013565224750462,0.027454882589746422,
+1,all,C,D,C,projection_share_core,10,0.0065836135511871882,0.01720350775981052,
+2,last_20,C,D,C,J_1_combined,10,5.008402524843099,0.052373576757819881,
+2,last_20,C,D,C,J_1_reference,10,4.9712154368047212,0.071654737414688183,
+2,last_20,C,D,C,J_1_difference,10,0.037187088038376448,0.019648495649083532,
+2,last_20,C,D,C,regret_first_80_combined,10,0.10846894553124811,0.058335142283049937,
+2,last_20,C,D,C,regret_last_20_combined,10,0.039195762650704534,0.0070949148519869028,
+2,last_20,C,D,C,regret_first_80_reference,10,0.10846894553124808,0.058335142283049923,
+2,last_20,C,D,C,regret_last_20_reference,10,0.076382850689080115,0.014934201335299383,
+2,last_20,C,D,C,projection_share,10,0.0016566884775056339,0.0024716239847144181,
+2,last_20,C,D,C,projection_share_core,10,0,0,
+3,all,D,C,D,J_1_combined,10,4.8607998344658387,0.051237059885094575,
+3,all,D,C,D,J_1_reference,10,4.8928487884835059,0.040743960315201229,
+3,all,D,C,D,J_1_difference,10,-0.03204895401766663,0.053955637759881624,
+3,all,D,C,D,regret_first_80_combined,10,0.17876431018248667,0.037294328808721855,
+3,all,D,C,D,regret_last_20_combined,10,0.11650308837672466,0.016057162972414798,
+3,all,D,C,D,regret_first_80_reference,10,0.15422021459671681,0.030801112128834955,
+3,all,D,C,D,regret_last_20_reference,10,0.10899822994482708,0.010413387323122192,
+3,all,D,C,D,projection_share,10,0.034514387664317969,0.03473641377977426,
+3,all,D,C,D,projection_share_core,10,0.022365138080304145,0.0260236437732503,
+4,last_20,D,C,D,J_1_combined,10,4.8839764491965925,0.036639030211643782,
+4,last_20,D,C,D,J_1_reference,10,4.8928487884835059,0.040743960315201229,
+4,last_20,D,C,D,J_1_difference,10,-0.0088723392869132674,0.017203730322450227,
+4,last_20,D,C,D,regret_first_80_combined,10,0.15422021459671686,0.030801112128834948,
+4,last_20,D,C,D,regret_last_20_combined,10,0.11787056923173926,0.015991784377884996,
+4,last_20,D,C,D,regret_first_80_reference,10,0.15422021459671681,0.030801112128834955,
+4,last_20,D,C,D,regret_last_20_reference,10,0.10899822994482708,0.010413387323122192,
+4,last_20,D,C,D,projection_share,10,0.0037919642795765074,0.0060451161326410992,
+4,last_20,D,C,D,projection_share_core,10,0.0025607168606833343,0.0054826921281033603,
+5,all,C,dp_gamma_1,C,J_1_combined,10,5.0682628362322024,0.019484191307357537,diagnostic with optimal-policy information; not an improvement achieved by PPO
+5,all,C,dp_gamma_1,C,J_1_reference,10,4.9712154368047212,0.071654737414688183,diagnostic with optimal-policy information; not an improvement achieved by PPO
+5,all,C,dp_gamma_1,C,J_1_difference,10,0.097047399427481015,0.062815282777861553,diagnostic with optimal-policy information; not an improvement achieved by PPO
+5,all,C,dp_gamma_1,C,regret_first_80_combined,10,0.044502067006895824,0.021087535525592026,diagnostic with optimal-policy information; not an improvement achieved by PPO
+5,all,C,dp_gamma_1,C,regret_last_20_combined,10,0.043302329785952394,0.007574462848971673,diagnostic with optimal-policy information; not an improvement achieved by PPO
+5,all,C,dp_gamma_1,C,regret_first_80_reference,10,0.10846894553124808,0.058335142283049923,diagnostic with optimal-policy information; not an improvement achieved by PPO
+5,all,C,dp_gamma_1,C,regret_last_20_reference,10,0.076382850689080115,0.014934201335299383,diagnostic with optimal-policy information; not an improvement achieved by PPO
+5,all,C,dp_gamma_1,C,projection_share,10,0.0061986596896076267,0.013758835805058638,diagnostic with optimal-policy information; not an improvement achieved by PPO
+5,all,C,dp_gamma_1,C,projection_share_core,10,0.0055039830257464454,0.013718406930114276,diagnostic with optimal-policy information; not an improvement achieved by PPO
+6,last_20,C,dp_gamma_1,C,J_1_combined,10,5.0068756008598445,0.052628645226438432,diagnostic with optimal-policy information; not an improvement achieved by PPO
+6,last_20,C,dp_gamma_1,C,J_1_reference,10,4.9712154368047212,0.071654737414688183,diagnostic with optimal-policy information; not an improvement achieved by PPO
+6,last_20,C,dp_gamma_1,C,J_1_difference,10,0.035660164055122491,0.01954357840461449,diagnostic with optimal-policy information; not an improvement achieved by PPO
+6,last_20,C,dp_gamma_1,C,regret_first_80_combined,10,0.10846894553124811,0.05833514228304993,diagnostic with optimal-policy information; not an improvement achieved by PPO
+6,last_20,C,dp_gamma_1,C,regret_last_20_combined,10,0.040722686633957818,0.0070399437891872311,diagnostic with optimal-policy information; not an improvement achieved by PPO
+6,last_20,C,dp_gamma_1,C,regret_first_80_reference,10,0.10846894553124808,0.058335142283049923,diagnostic with optimal-policy information; not an improvement achieved by PPO
+6,last_20,C,dp_gamma_1,C,regret_last_20_reference,10,0.076382850689080115,0.014934201335299383,diagnostic with optimal-policy information; not an improvement achieved by PPO
+6,last_20,C,dp_gamma_1,C,projection_share,10,0.001966946010547544,0.002270728413255279,diagnostic with optimal-policy information; not an improvement achieved by PPO
+6,last_20,C,dp_gamma_1,C,projection_share_core,10,0,0,diagnostic with optimal-policy information; not an improvement achieved by PPO
