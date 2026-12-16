@@ -1,0 +1,44 @@
+{
+  "all_tasks_completed": true,
+  "batch_id": "w01",
+  "batch_sha256": "c9547777846edb5d250efc91e38943f9bda26e21a63f5e5372ee6b61d1c7bc6e",
+  "counts": {
+    "completed": 4
+  },
+  "mode": "parallel_proof",
+  "problems": [],
+  "ready_for_eval": true,
+  "ready_for_module6": false,
+  "schema": "stage3_batch_index",
+  "task_order": [
+    "s20000000_D",
+    "s20000000_C",
+    "s20000000_A",
+    "s20000000_B"
+  ],
+  "tasks": {
+    "s20000000_A": {
+      "accepted_attempt": "a01",
+      "accepted_sha256": "75fb7ccea8ba64eb2c0d5f5725000f7fcb462fc5e85b4a6de75235e1dbcc9a80",
+      "status": "completed"
+    },
+    "s20000000_B": {
+      "accepted_attempt": "a01",
+      "accepted_sha256": "d1a83209c49f6e6df190d5566ad10997928240a7224ddd569b24847bf6060b24",
+      "status": "completed"
+    },
+    "s20000000_C": {
+      "accepted_attempt": "a01",
+      "accepted_sha256": "2d88e2321032f4fe18a450e5d0cb9968f169a21a7cf5dd54221419e1b5f73f40",
+      "status": "completed"
+    },
+    "s20000000_D": {
+      "accepted_attempt": "a01",
+      "accepted_sha256": "7e6dd8a2cb40e0a0a9ceab65fa612bae2f6e22f7aa8ad31011d9d3c9a9552492",
+      "status": "completed"
+    }
+  },
+  "training_complete": true,
+  "verification": "full_hashes",
+  "version": 1
+}

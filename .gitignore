@@ -58,6 +58,7 @@ cover/
 
 # Django stuff:
 *.log
+!results/raw/stage3/**/worker.log
 local_settings.py
 db.sqlite3
 db.sqlite3-journal

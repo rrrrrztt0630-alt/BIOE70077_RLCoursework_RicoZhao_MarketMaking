@@ -1,0 +1,16 @@
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+[2026-12-14T23:22:53Z] s10000_B a01 started: Arm B, seed 10,000, 10,000,000 steps in chunks of 1,000,000
+[2026-12-14T23:24:06Z] s10000_B chunk 1/10: 1,000,000 steps, 70.5 s with its checks and checkpoint
+[2026-12-14T23:25:28Z] s10000_B chunk 2/10: 2,000,000 steps, 82.6 s with its checks and checkpoint
+[2026-12-14T23:26:36Z] s10000_B chunk 3/10: 3,000,000 steps, 68.2 s with its checks and checkpoint
+[2026-12-14T23:27:48Z] s10000_B chunk 4/10: 4,000,000 steps, 71.9 s with its checks and checkpoint
+[2026-12-14T23:28:55Z] s10000_B chunk 5/10: 5,000,000 steps, 66.6 s with its checks and checkpoint
+[2026-12-14T23:29:59Z] s10000_B chunk 6/10: 6,000,000 steps, 64.3 s with its checks and checkpoint
+[2026-12-14T23:31:03Z] s10000_B chunk 7/10: 7,000,000 steps, 63.8 s with its checks and checkpoint
+[2026-12-14T23:32:12Z] s10000_B chunk 8/10: 8,000,000 steps, 68.6 s with its checks and checkpoint
+[2026-12-14T23:33:23Z] s10000_B chunk 9/10: 9,000,000 steps, 71.7 s with its checks and checkpoint
+[2026-12-14T23:34:34Z] s10000_B chunk 10/10: 10,000,000 steps, 70.7 s with its checks and checkpoint
+[2026-12-14T23:34:52Z] s10000_B a01 finished: final parameter hash a7a1d37a73aa28cc

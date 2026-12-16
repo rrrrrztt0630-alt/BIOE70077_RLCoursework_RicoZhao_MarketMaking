@@ -1,0 +1,8 @@
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+[2026-12-14T21:57:56Z] s20000000_C a01 started: Arm C, seed 20,000,000, 200,000 steps in chunks of 100,000
+[2026-12-14T21:58:06Z] s20000000_C chunk 1/2: 100,000 steps, 8.4 s with its checks and checkpoint
+[2026-12-14T21:58:14Z] s20000000_C chunk 2/2: 200,000 steps, 7.6 s with its checks and checkpoint
+[2026-12-14T21:58:27Z] s20000000_C a01 finished: final parameter hash a7b871a7555b1c98

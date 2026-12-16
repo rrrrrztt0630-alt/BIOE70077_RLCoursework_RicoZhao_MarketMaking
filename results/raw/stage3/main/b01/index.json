@@ -1,0 +1,260 @@
+{
+  "all_tasks_completed": true,
+  "batch_id": "b01",
+  "batch_sha256": "b8b2a407fe0a47a3fb67955bb8ccdc270644d63a1fafec11362b79841eb5f913",
+  "counts": {
+    "completed": 40
+  },
+  "mode": "main",
+  "problems": [],
+  "ready_for_eval": true,
+  "ready_for_module6": false,
+  "schema": "stage3_batch_index",
+  "task_order": [
+    "s06000_D",
+    "s06000_C",
+    "s06000_A",
+    "s06000_B",
+    "s07000_D",
+    "s07000_C",
+    "s07000_A",
+    "s07000_B",
+    "s08000_D",
+    "s08000_C",
+    "s08000_A",
+    "s08000_B",
+    "s09000_D",
+    "s09000_C",
+    "s09000_A",
+    "s09000_B",
+    "s10000_D",
+    "s10000_C",
+    "s10000_A",
+    "s10000_B",
+    "s11000_D",
+    "s11000_C",
+    "s11000_A",
+    "s11000_B",
+    "s12000_D",
+    "s12000_C",
+    "s12000_A",
+    "s12000_B",
+    "s13000_D",
+    "s13000_C",
+    "s13000_A",
+    "s13000_B",
+    "s14000_D",
+    "s14000_C",
+    "s14000_A",
+    "s14000_B",
+    "s15000_D",
+    "s15000_C",
+    "s15000_A",
+    "s15000_B"
+  ],
+  "tasks": {
+    "s06000_A": {
+      "accepted_attempt": "a01",
+      "accepted_sha256": "111fd904238e3b19bd8f70bf22155a2ef84312d591dd6d4fbc53aef9e8c36da1",
+      "status": "completed"
+    },
+    "s06000_B": {
+      "accepted_attempt": "a01",
+      "accepted_sha256": "2ae068318db5ebf34869d1ef13f6c71f3befbfc15b9ca00f697d1ca23a3f75b2",
+      "status": "completed"
+    },
+    "s06000_C": {
+      "accepted_attempt": "a01",
+      "accepted_sha256": "1eaf2f9e0dd152c1308eff72f8e4f6d7da30732088105534dc830c298cd708d0",
+      "status": "completed"
+    },
+    "s06000_D": {
+      "accepted_attempt": "a01",
+      "accepted_sha256": "6c6ae5fc1a4972b548adbe91c687f136c3acfdd18b1f0792fa1d935daf7645a9",
+      "status": "completed"
+    },
+    "s07000_A": {
+      "accepted_attempt": "a01",
+      "accepted_sha256": "148d2a01c3f781a2f0f14421f800836ebd81fb828243beb90c227fa065c94472",
+      "status": "completed"
+    },
+    "s07000_B": {
+      "accepted_attempt": "a01",
+      "accepted_sha256": "a5e267b315ff04ea623a1a4ef0d74822c78cbbb3b1c7bccbb14b420e15e389c0",
+      "status": "completed"
+    },
+    "s07000_C": {
+      "accepted_attempt": "a01",
+      "accepted_sha256": "78cf97a9a01c6db86a62f56cb0b4ecdad68b602f4d84e46a132e33a000242a0f",
+      "status": "completed"
+    },
+    "s07000_D": {
+      "accepted_attempt": "a01",
+      "accepted_sha256": "2800daeff212ff7905cc769b19e846d5693f92b969b9230e7a4cabdef10f0a45",
+      "status": "completed"
+    },
+    "s08000_A": {
+      "accepted_attempt": "a01",
+      "accepted_sha256": "65fc6fe9b68904effe5275b84bba721c4b53a1954d794883c07a7c3339c170be",
+      "status": "completed"
+    },
+    "s08000_B": {
+      "accepted_attempt": "a01",
+      "accepted_sha256": "0c27240eaddec90b4b9a63cbfab0978457993fb4167fa9d23986f79022ce7969",
+      "status": "completed"
+    },
+    "s08000_C": {
+      "accepted_attempt": "a01",
+      "accepted_sha256": "286631ccb842d9bc3ae9dcb0e48443e116aa0035e887ed1d463deecf87af8352",
+      "status": "completed"
+    },
+    "s08000_D": {
+      "accepted_attempt": "a01",
+      "accepted_sha256": "721c5b56af0dc8b83e0918973d3668442d71e28890b61a0f939af7ee7b0caccd",
+      "status": "completed"
+    },
+    "s09000_A": {
+      "accepted_attempt": "a01",
+      "accepted_sha256": "723f41fae5910bbb6aa3558e5adbb916f6865d99aa81a7d08253f6096cffc036",
+      "status": "completed"
+    },
+    "s09000_B": {
+      "accepted_attempt": "a01",
+      "accepted_sha256": "4ddbd79bcad2f64f989b5a5418b6a4c431a14c7cd8a7550b1e9734ad1e9253d6",
+      "status": "completed"
+    },
+    "s09000_C": {
+      "accepted_attempt": "a01",
+      "accepted_sha256": "22e171e58acb821612982eac988a60896fb083ad49e579359002c5478710f758",
+      "status": "completed"
+    },
+    "s09000_D": {
+      "accepted_attempt": "a01",
+      "accepted_sha256": "8c3e64acfc1ae96ad9854de802de4231be6d584fd3e7d2e9ca4b85c95aecbca9",
+      "status": "completed"
+    },
+    "s10000_A": {
+      "accepted_attempt": "a01",
+      "accepted_sha256": "56076f0bd2fcbc586f4fe3348e49874985bc92539ff2c9abc75f34123a273328",
+      "status": "completed"
+    },
+    "s10000_B": {
+      "accepted_attempt": "a01",
+      "accepted_sha256": "13f49f33edbeb3372db9419fa77323f69ab44523c5362b9c83e5685056548f2e",
+      "status": "completed"
+    },
+    "s10000_C": {
+      "accepted_attempt": "a01",
+      "accepted_sha256": "995d4fe0b8a9995b172c3538a0792bd4659fdadc73fef6aa20722f7052b2258c",
+      "status": "completed"
+    },
+    "s10000_D": {
+      "accepted_attempt": "a01",
+      "accepted_sha256": "181b6e419d848d8a3835d8c9391458debe5c0d049fe21ca3ac97fb8cb69eda44",
+      "status": "completed"
+    },
+    "s11000_A": {
+      "accepted_attempt": "a01",
+      "accepted_sha256": "d0e4538c580252155110f8e05da9956454b0666e1b45c7f8953ff5d8261f3896",
+      "status": "completed"
+    },
+    "s11000_B": {
+      "accepted_attempt": "a01",
+      "accepted_sha256": "34b1deac2e51bc6ec0c31558446b1c780ea88b347a475f818a851596ce27150b",
+      "status": "completed"
+    },
+    "s11000_C": {
+      "accepted_attempt": "a01",
+      "accepted_sha256": "4850dfb3b44d9a1bf217d3dbd7b4c5e9111cc28174689f10ecee36b9d6dbbc21",
+      "status": "completed"
+    },
+    "s11000_D": {
+      "accepted_attempt": "a01",
+      "accepted_sha256": "e2984ae06259d1a3cd3c4eaf0489c3219b547d09d324f17a220690fe329704a5",
+      "status": "completed"
+    },
+    "s12000_A": {
+      "accepted_attempt": "a01",
+      "accepted_sha256": "7dc170ebada1565c4719f619d8c4b11c826125063ab2b67024ae96e9500478a5",
+      "status": "completed"
+    },
+    "s12000_B": {
+      "accepted_attempt": "a01",
+      "accepted_sha256": "4893af96f4eeade6903721a4a7746e2ec0c846ed050411cb6ab20619690accba",
+      "status": "completed"
+    },
+    "s12000_C": {
+      "accepted_attempt": "a01",
+      "accepted_sha256": "df85a8c1944631b48f814075d69861ad39248b50eaf2c317d193222efd993a6a",
+      "status": "completed"
+    },
+    "s12000_D": {
+      "accepted_attempt": "a01",
+      "accepted_sha256": "fe2a116d0aa2cd2b38fdf14f00549d646a907bfa8d4c47be4ca0d74f6cef48c2",
+      "status": "completed"
+    },
+    "s13000_A": {
+      "accepted_attempt": "a01",
+      "accepted_sha256": "6b647a8f9fd21226ffca703c107ea5c87516454d249951b13fcce795adc94032",
+      "status": "completed"
+    },
+    "s13000_B": {
+      "accepted_attempt": "a01",
+      "accepted_sha256": "5a20eb69c849cca3ae2871049d4f0545cae63d607444c30c66cf0112f1c1a36d",
+      "status": "completed"
+    },
+    "s13000_C": {
+      "accepted_attempt": "a01",
+      "accepted_sha256": "21832e1d23e25e417988266613be1af31a1c560946643dce83678cae9d0b65c5",
+      "status": "completed"
+    },
+    "s13000_D": {
+      "accepted_attempt": "a01",
+      "accepted_sha256": "c1dc27431147ce88b96fc91093785f4221ad97600e0013376ff1975330848580",
+      "status": "completed"
+    },
+    "s14000_A": {
+      "accepted_attempt": "a01",
+      "accepted_sha256": "f21bb5f67c327f233ae06e4602b07092d398210e80222c9edcf573da6861827a",
+      "status": "completed"
+    },
+    "s14000_B": {
+      "accepted_attempt": "a01",
+      "accepted_sha256": "653f5dd7c895d0bb2dc41bc73b5beaa21b6f8c4649b12308647be7f0c52f1e08",
+      "status": "completed"
+    },
+    "s14000_C": {
+      "accepted_attempt": "a01",
+      "accepted_sha256": "110cf307cef178fad0338e5f7e01930e5691ab27ea6efe1a8443d7595a4f1bc7",
+      "status": "completed"
+    },
+    "s14000_D": {
+      "accepted_attempt": "a01",
+      "accepted_sha256": "745fdf345797106e180fec5877c8a1c6a795d6baf353120dde7bd1b3b5f0aeca",
+      "status": "completed"
+    },
+    "s15000_A": {
+      "accepted_attempt": "a01",
+      "accepted_sha256": "7afcd89bfacf478dc12dc447b96c7ea39ed8f087fd497d36bb6b93f19fde3997",
+      "status": "completed"
+    },
+    "s15000_B": {
+      "accepted_attempt": "a01",
+      "accepted_sha256": "c881468def02708ff503f6d2a984f4d1a081b0141cbdf0b54427f41e73d65d1f",
+      "status": "completed"
+    },
+    "s15000_C": {
+      "accepted_attempt": "a01",
+      "accepted_sha256": "a023080ef25a3a4b6e886cb7be501a60b235fc7ba574a030188f437fa73796fb",
+      "status": "completed"
+    },
+    "s15000_D": {
+      "accepted_attempt": "a01",
+      "accepted_sha256": "299935b9d907284ac3bf56acb07b946610a0868257f0e028560ed6dea8d0689e",
+      "status": "completed"
+    }
+  },
+  "training_complete": true,
+  "verification": "full_hashes",
+  "version": 1
+}

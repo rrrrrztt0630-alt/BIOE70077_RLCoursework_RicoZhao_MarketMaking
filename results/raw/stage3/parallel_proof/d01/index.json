@@ -1,0 +1,26 @@
+{
+  "all_tasks_completed": true,
+  "batch_id": "d01",
+  "batch_sha256": "f6a6e95c85a1b456ff17450e094cb0f1f09caf5b3f3c46e608d95b287625a1aa",
+  "counts": {
+    "completed": 1
+  },
+  "mode": "parallel_proof",
+  "problems": [],
+  "ready_for_eval": true,
+  "ready_for_module6": false,
+  "schema": "stage3_batch_index",
+  "task_order": [
+    "s20000000_D"
+  ],
+  "tasks": {
+    "s20000000_D": {
+      "accepted_attempt": "a01",
+      "accepted_sha256": "25b8e8541dd7635ccb1304a005968ab86c8290aacb3ff9b9ac3b8cf180ca909f",
+      "status": "completed"
+    }
+  },
+  "training_complete": true,
+  "verification": "full_hashes",
+  "version": 1
+}
