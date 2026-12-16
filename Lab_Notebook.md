@@ -548,3 +548,121 @@
 - The report files and the figure files are not committed yet. I have yet to decide
   which files from `results/raw/stage3/` to track.
 - Next: commit the report files, the figure files and this notebook entry.
+
+## 2026-12-16 Follow-up plan and swap check rules
+
+### Follow-up direction after t01
+- The official t01 result stays. D minus A on exact J_1 is inconclusive, and t01 is
+  not rerun.
+- The new method E is C plus one learnable shared scalar. The scalar starts at 0 and
+  can be positive or negative. Its weight is 0 for k = 0 to 79 and
+  w(k) = (k - 79) / 20 for k = 80 to 99. It is added equally to both Gaussian means
+  after the mirror projection and before sampling and clipping. It is included in
+  the PPO probability, with no Jacobian term.
+- Deterministic evaluation uses the adjusted mean and clips once. The exact
+  evaluator reads the executed quotes and must not add the adjustment a second time.
+- For each training seed, E and C' share the initial actor, critic and log_std. The
+  scalar is initialised as a constant 0 and consumes no random numbers.
+- k is the integer decision step. If k is recovered from the time t, k is 100t
+  rounded to the nearest integer.
+- A later batch retrains A', C' and E on fresh paired seeds. The only primary
+  comparison is full-horizon exact J_1 of E minus C'. C' minus A' is a pre-declared
+  secondary replication.
+- Plan.md line 88 named the last 20 steps only as a window for the regret
+  diagnostic. Using that window for E is a new decision, made after t01.
+- The seeds, the budget and the decision rule of the new batch are registered
+  later, before training.
+
+### Descriptive quote swap check: rules
+- Before any new training, I check the saved t01 quote tables with a descriptive
+  quote swap. The check does not train a model and does not rerun t01. Its result
+  does not decide whether E is trained, and it does not change the time window,
+  which is fixed as the last 20 steps, k = 80 to 99.
+- I record these rules and commit them before any swap is computed.
+
+- Data: the executed quote tables in
+  `results/raw/stage3-test/b01/t01/policy_tables.csv.gz`, for the 10 paired
+  training seeds 6000, 7000, ..., 15000. C and D are paired from the same training
+  seed. The tables are aligned by policy_id, k and q, with columns bid and ask. The
+  PPO depths are stored as float32 and are read and computed in float64. The DP
+  gamma 1 table stays float64. The combined quotes are not cast back to float32.
+  For swaps 5 and 6, I use the saved DP table as it is, including the side recorded
+  as h at q = -100 and q = 100. That side is not set to zero or dropped.
+- Definitions: half-spread m = (bid + ask) / 2 and centre c = (ask - bid) / 2, so
+  bid = m - c and ask = m + c. h = 4.605170249938965. All inventories stored in the
+  table are used. The core inventories |q| <= 3 are only for a separate summary.
+
+- Six combinations, for each of the 10 paired seeds:
+  1. Keep C's centre and use D's half-spread, for all steps. Compare with C.
+  2. Keep C's centre and use D's half-spread, only on the last 20 steps k = 80 to
+     99. The first 80 steps stay as C. Compare with C.
+  3. Keep D's centre and use C's half-spread, for all steps. Compare with D.
+  4. Keep D's centre and use C's half-spread, only on the last 20 steps. The first
+     80 steps stay as D. Compare with D.
+  5. Keep C's centre and use the DP gamma 1 half-spread, for all steps. Compare
+     with C. This is a diagnostic that uses optimal-policy information. It is not
+     an improvement achieved by PPO.
+  6. Keep C's centre and use the DP gamma 1 half-spread, only on the last 20 steps.
+     The first 80 steps stay as C. Compare with C. Same label as 5.
+- I report only the six comparisons above. For each seed, I subtract the original
+  policy's exact J_1 from the hybrid policy's exact J_1. The original policy is C
+  for swaps 1, 2, 5 and 6, and D for swaps 3 and 4.
+
+- Projection: keep the chosen centre and limit only the swapped half-spread m to
+  the interval [|c|, h - |c|]. Bid and ask are not clipped separately, because that
+  can change the centre. The projection counts as changed only if the raw swapped m
+  lies strictly outside the interval. A value equal to an endpoint does not count.
+- The share of changed projections is weighted by the combined policy's own
+  probability of being in q before the action at step k, over all states in the
+  replaced window. This includes cells whose value happens not to change. The share
+  over all inventories is the main summary. The core share, with both the numerator
+  and the denominator restricted to |q| <= 3, goes in the separate core summary.
+- Implementation note, not a research rule: if a quote rebuilt from the projected m
+  falls outside [0, h] by at most 1e-12 because of float rounding, it is set to the
+  bound. This is not used to decide whether a projection happened. A larger
+  violation is an error.
+
+- Start and value: each table is evaluated from the t01 uniform start, the nine
+  integers q = -4 to +4 with equal probability. I reuse the t01 conventions for the
+  undiscounted exact evaluation (`exact_j` in `scripts/eval_test.py` and
+  `total_by_start` in `scripts/dp_reference.py`), including the start-inventory
+  constant term. Empirical start frequencies are not used. For each combined table,
+  the transitions, the visit distribution and exact J_1 are recomputed. The ten
+  quote tables are not averaged before the value is computed. The value is computed
+  for each seed, then summarised.
+
+- Anchor check, before any swap: with the same table reader and evaluation path, I
+  recompute exact J_1 of the 20 unchanged C and D tables. Each must match the same
+  policy_id in the t01 `exact.csv` with an absolute difference of at most 1e-9. If
+  any one fails, I fix the reader or the evaluation first and do not interpret the
+  swap differences. This check does not rerun t01 or change its values.
+
+- What to report for each of the six combinations:
+  - exact J_1 for each seed, and the paired difference from the reference policy
+  - the mean and the sample SD of those values and paired differences
+  - Bellman regret in the first 80 steps and in the last 20 steps
+  - the share of visits where the projection changed the swapped half-spread
+- No significance test is used.
+- Regret is the Bellman regret of t01, V* - Q* against DP gamma 1,
+  accumulated under each policy's own visit probabilities before the action. It
+  does not take an absolute value in each cell and is not averaged by the number of
+  steps. The first-80 and last-20 parts add up to J_1(DP) - J_1(policy). I report
+  it for both the combined policy and its reference policy.
+- For the swaps on the last 20 steps only, the first-80 part equals that of the
+  reference policy, and the swap gain equals the reference policy's late regret
+  minus the combined policy's late regret. I use this as an implementation check.
+- Signed half-spread bias of C: e_m(k, q) = m_C(k, q) - m_DP(k, q). It is computed
+  for each seed, then averaged over the 10 seeds at each core cell (k, q). I also
+  report the sample SD across the 10 seeds. A positive value means C quotes wider
+  than DP. The sign is kept.
+
+- Notes:
+  - A swap changes executed quotes. E would change the Gaussian mean before
+    clipping. A swap result does not convert into an E minus C' result.
+  - C with the DP half-spread is a diagnostic, not a ceiling.
+  - Seeds 16000 to 20000 are not used.
+  - New results are not pooled with the original 10 pairs.
+
+- Outputs go into a new folder, `results/analysis/stage3/swap_t01/`, separate from
+  `results/raw/stage3-test/` and from the official t01 report.
+- Next: commit this notebook entry, then run the anchor check and the swap check.
