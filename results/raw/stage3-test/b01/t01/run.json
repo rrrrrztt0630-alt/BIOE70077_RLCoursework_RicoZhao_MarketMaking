@@ -1,0 +1,503 @@
+{
+  "batch_id": "b01",
+  "checks": {
+    "cash_bound_hits": 0,
+    "cells_checked": 800,
+    "episodes": 840000,
+    "identity_max_gap": 6.750155989720952e-14,
+    "market_hashes": {
+      "0": {
+        "market_end": "c14a2b97300393a293b666920432dc61a1af2ffe8b550774e780a6c76e3ae53a",
+        "price_path": "a59ceaa2ff9dc6c554197d00226c84368442fa3513d7147a0bf5da3dafe528af",
+        "start_inventory": "6cd9c82cf239ecaafc08cef1f0f074427a4931e7e4750fdfd952da7cbda6745d"
+      },
+      "1": {
+        "market_end": "1e613cd327432d92bb1c8a1f11a9ed5a99d7cdb59f0c668addd1089f3e2407e3",
+        "price_path": "f34eb7164831e7d6ac1666313afa7116ca3b9b96d9ee5919718603640e1a1bd2",
+        "start_inventory": "9e883df82e990962a30d8f8abf266ca1a659c25e412440bd145c593df18434fc"
+      },
+      "2": {
+        "market_end": "eac8c1e043cf73152406eb80da5b2e31f12269a9fe6eed1420d3d4892d7165e2",
+        "price_path": "94d6ed136f4f00a11558f1f1cae716bc91c8018861ae9f1f2bf2cbb39d2e3be6",
+        "start_inventory": "cc6a21908ec256d85762a6dd0d48121a0255e0c809fed6ff211a4f61dff8a7fc"
+      },
+      "3": {
+        "market_end": "a23f352bd5577c6ff07e4a064719039e04e182c068e71797e967e4c67d0f938f",
+        "price_path": "6be04a7edb1fa122a9fa9081a7ede9551654c97ba638ab374241681d37f83a6f",
+        "start_inventory": "ebdbf2ba040fd2fefdfc1f35c5db5673310998541627b051cf2ae8b618d692ea"
+      },
+      "4": {
+        "market_end": "79017a9ce5436e5a5b64322c84a1046e7fc4e373e83fd1d551069c088d8d6378",
+        "price_path": "567f2e12cd67c6a0a7dae384b96ab121549461773a17ef25105911c6521dadef",
+        "start_inventory": "6b9c9c69fc7770c1b92e60634d9f8ff0615020e34ff9491c09418ec6b5c5d6cc"
+      },
+      "5": {
+        "market_end": "4944f0cd86dde801111bc86c2d7308ff05452cf6aecb599df15acb8f4d5852ff",
+        "price_path": "8f5175e18cf0f217efc2bbde81534dcbd7e54b5e73cd69dc996e9e57ed16618e",
+        "start_inventory": "dd89385941e59e2b747a96cd4aaf1f0d8a4cde322548eeb4dd0754be14d6128c"
+      },
+      "6": {
+        "market_end": "7f27aed13fe9e8fc5b1dfb0cbfc7b828917034302dd434073b5768f56333d1d5",
+        "price_path": "a62787ab320ae3d42e3f76cdae9978fb3269a359a833c62fe85fb50850054a55",
+        "start_inventory": "73d508a3f3aaa277d25473e91a500a14dac2dacfe5cfb9775a3d178452203023"
+      },
+      "7": {
+        "market_end": "3520681a7001287eb02d7bfe38261840e6627ac435e2ba5162509fabac8dd8b9",
+        "price_path": "8278dc5bb1e7437766b11e61e73533a351859401dfc6f1c6b2310b6a41941d3e",
+        "start_inventory": "7cbade8f6664d0bc0967f778356f1e3308a6c3d71d79177e39cdde10dc01b1b6"
+      },
+      "8": {
+        "market_end": "f86d9da776ad75d2ef69e42008b28f28238d31dd5dccda5bb7a1481f06fc3cdd",
+        "price_path": "0a757dd0f0a8e50cffba4ca3728bb24d3712e2a340556e1d6dae0ab97cf3262a",
+        "start_inventory": "fc608c21bed2074e8010e13d6ffbdfc3949cfb7af42e4fa2e7b8eeeed20b88d1"
+      },
+      "9": {
+        "market_end": "5f4fefc9b777e93cef171c139e6c77192c71417b12edad0f981811a49ea2e7d9",
+        "price_path": "576ad6bf4f3642740eff94c36c834e5f1603742245ea0a25d8b52e592db8508e",
+        "start_inventory": "285e74053d0d3d27a49c7d35fc2731cefa11b6857880835e957ab79c7db8493b"
+      }
+    },
+    "market_rows": 840,
+    "markets": 10,
+    "policy_modes": 84,
+    "regret_identity_max_error": 7.605027718682322e-15,
+    "sampled_clip_rates": {
+      "s06000_A": {
+        "ask_above_h": 2.0000000000000003e-06,
+        "ask_below_0": 0.057135,
+        "bid_above_h": 3.0000000000000005e-06,
+        "bid_below_0": 0.079418
+      },
+      "s06000_C": {
+        "ask_above_h": 1.0000000000000002e-06,
+        "ask_below_0": 0.05960699999999999,
+        "bid_above_h": 0.0,
+        "bid_below_0": 0.059463
+      },
+      "s07000_A": {
+        "ask_above_h": 1.0000000000000002e-06,
+        "ask_below_0": 0.066996,
+        "bid_above_h": 0.0,
+        "bid_below_0": 0.061697999999999996
+      },
+      "s07000_C": {
+        "ask_above_h": 0.0,
+        "ask_below_0": 0.062339,
+        "bid_above_h": 0.0,
+        "bid_below_0": 0.06190299999999999
+      },
+      "s08000_A": {
+        "ask_above_h": 0.0,
+        "ask_below_0": 0.05226600000000001,
+        "bid_above_h": 3.0000000000000005e-06,
+        "bid_below_0": 0.062171000000000004
+      },
+      "s08000_C": {
+        "ask_above_h": 1.0000000000000002e-06,
+        "ask_below_0": 0.059122999999999995,
+        "bid_above_h": 0.0,
+        "bid_below_0": 0.058898
+      },
+      "s09000_A": {
+        "ask_above_h": 0.0,
+        "ask_below_0": 0.057708999999999996,
+        "bid_above_h": 0.0,
+        "bid_below_0": 0.07453699999999999
+      },
+      "s09000_C": {
+        "ask_above_h": 0.0,
+        "ask_below_0": 0.07337300000000001,
+        "bid_above_h": 0.0,
+        "bid_below_0": 0.07282899999999999
+      },
+      "s10000_A": {
+        "ask_above_h": 2.0000000000000003e-06,
+        "ask_below_0": 0.052919999999999995,
+        "bid_above_h": 0.0,
+        "bid_below_0": 0.038786
+      },
+      "s10000_C": {
+        "ask_above_h": 0.0,
+        "ask_below_0": 0.035789999999999995,
+        "bid_above_h": 0.0,
+        "bid_below_0": 0.035161
+      },
+      "s11000_A": {
+        "ask_above_h": 3.2000000000000005e-05,
+        "ask_below_0": 0.05909300000000001,
+        "bid_above_h": 0.0,
+        "bid_below_0": 0.037224999999999994
+      },
+      "s11000_C": {
+        "ask_above_h": 1.0000000000000002e-06,
+        "ask_below_0": 0.048960000000000004,
+        "bid_above_h": 0.0,
+        "bid_below_0": 0.048453
+      },
+      "s12000_A": {
+        "ask_above_h": 1.0000000000000002e-06,
+        "ask_below_0": 0.060756,
+        "bid_above_h": 0.0,
+        "bid_below_0": 0.06399200000000001
+      },
+      "s12000_C": {
+        "ask_above_h": 0.0,
+        "ask_below_0": 0.05729100000000001,
+        "bid_above_h": 0.0,
+        "bid_below_0": 0.05645599999999999
+      },
+      "s13000_A": {
+        "ask_above_h": 0.0,
+        "ask_below_0": 0.052114999999999995,
+        "bid_above_h": 0.0,
+        "bid_below_0": 0.072627
+      },
+      "s13000_C": {
+        "ask_above_h": 0.0,
+        "ask_below_0": 0.059932,
+        "bid_above_h": 0.0,
+        "bid_below_0": 0.059218
+      },
+      "s14000_A": {
+        "ask_above_h": 4.000000000000001e-06,
+        "ask_below_0": 0.059988,
+        "bid_above_h": 3.0000000000000005e-06,
+        "bid_below_0": 0.057414
+      },
+      "s14000_C": {
+        "ask_above_h": 1.0000000000000002e-06,
+        "ask_below_0": 0.050283,
+        "bid_above_h": 0.0,
+        "bid_below_0": 0.049898
+      },
+      "s15000_A": {
+        "ask_above_h": 2.0000000000000003e-06,
+        "ask_below_0": 0.05848,
+        "bid_above_h": 0.0,
+        "bid_below_0": 0.050731000000000005
+      },
+      "s15000_C": {
+        "ask_above_h": 0.0,
+        "ask_below_0": 0.06553300000000001,
+        "bid_above_h": 0.0,
+        "bid_below_0": 0.06467500000000001
+      }
+    },
+    "z_max_abs": 2.2425882253331983,
+    "z_to_investigate": [],
+    "z_validated": 44
+  },
+  "error": null,
+  "evaluator": {
+    "path": "scripts/eval_test.py",
+    "sha256": "0d8aa50edcfe6e3b312efc56379a221567ee36f8b555350bfacd04c968bf0f89"
+  },
+  "finished_utc": "2026-12-16T00:48:47Z",
+  "freeze": {
+    "path": "configs/stage3_test_freeze.json",
+    "sha256": "056f352533d4eea9d3c62ac9a617bbc62e80a55622ecab0d163249173ea9ac39"
+  },
+  "handoff": {
+    "path": "results/raw/stage3-dev/main/b01/e01/verification.json",
+    "sha256": "226c7d5cbcd1a64b98fde94f21b7360877cf84c0e723acf642c9d6f43359cde4"
+  },
+  "on_pin": true,
+  "outputs": [
+    {
+      "bytes": 1838017,
+      "file": "episodes_m00.csv.gz",
+      "file_sha256": "c571ce279dc26ef5f2533acc3195b087afa3f803969d26e15802bce159bcf2aa",
+      "rows": 84000,
+      "text_sha256": "95b937c089488c31e4e539c38ecf3fc5c620d2cbda8e9217f9f2232c81e58866"
+    },
+    {
+      "bytes": 1840389,
+      "file": "episodes_m01.csv.gz",
+      "file_sha256": "cfd7ed492746575aa9b6b9572e507a66d92e0770be577b18a6f921c6d53b7f2a",
+      "rows": 84000,
+      "text_sha256": "e88715080eafe4ed2aa5b596672f3ca9bb86dd6febc635e718010877b10a7bce"
+    },
+    {
+      "bytes": 1841192,
+      "file": "episodes_m02.csv.gz",
+      "file_sha256": "6828f0062728eb94e11eab843613cd1e0bb77242ac7dc0e0181913984ff693d3",
+      "rows": 84000,
+      "text_sha256": "1b242537a2daf3ec8ccabd2b15a777cff3d8d956a7d79d3f30bccfa16b74beea"
+    },
+    {
+      "bytes": 1836638,
+      "file": "episodes_m03.csv.gz",
+      "file_sha256": "cc9c993350e7e1093b1a0855f0741bc4751fead3ff21b8dcc7eb1be8712ef31c",
+      "rows": 84000,
+      "text_sha256": "ddb511e4829373b47680480c74102fd84b7dd1967f4d95c724f0c6c3f2ee3a29"
+    },
+    {
+      "bytes": 1838304,
+      "file": "episodes_m04.csv.gz",
+      "file_sha256": "9eeba08193cef55e039aea6ac9f47522c271bbe8f234a9dfa0b17a2074e47c21",
+      "rows": 84000,
+      "text_sha256": "08dd9899743790189da9a164fd749a9b554f5bf60255d3729c65ad37c3973790"
+    },
+    {
+      "bytes": 1832031,
+      "file": "episodes_m05.csv.gz",
+      "file_sha256": "99f4b0c841baeab2d7dcbaf5dc7f6b01621a6a79ee481f4fb912ffeefb18715c",
+      "rows": 84000,
+      "text_sha256": "c36d1b8722bea4709d30639f9dcdb2c7c072aeb043ee712af90f4daee1dbd888"
+    },
+    {
+      "bytes": 1837249,
+      "file": "episodes_m06.csv.gz",
+      "file_sha256": "14aa286b348de7696ddc5dafca0cb09a778057f1de4d2bf2198e7d9a8026dcef",
+      "rows": 84000,
+      "text_sha256": "b28ac93e00a501972079392177bd4c196185e02a57aaaa165fbda131e98befa3"
+    },
+    {
+      "bytes": 1836548,
+      "file": "episodes_m07.csv.gz",
+      "file_sha256": "89afa5e11da7ffd14aada3bd74449457140c3ee820e1a929f1b8353e50474d77",
+      "rows": 84000,
+      "text_sha256": "184db17b1f757ae199dfb808341e9d3d9d0bdb69d56ba67e1e3fb55eb667cef4"
+    },
+    {
+      "bytes": 1832877,
+      "file": "episodes_m08.csv.gz",
+      "file_sha256": "caa8fc6b38e4e6c5ddc0589daff6491b5edbe288f2e5cc398c4d057574493230",
+      "rows": 84000,
+      "text_sha256": "c89c6a8e66d3b67e35ca6acf043b39d357d000929cb285549151a345b4f61f66"
+    },
+    {
+      "bytes": 1836999,
+      "file": "episodes_m09.csv.gz",
+      "file_sha256": "4c09cd8127368121c7692a91c8f96d134dd435096660abe81376648765307ef5",
+      "rows": 84000,
+      "text_sha256": "0ca6f2462f00f4ce90d98973061e259a89348efa45a91d94872b5d863f6e6e87"
+    },
+    {
+      "bytes": 11097866,
+      "file": "policy_tables.csv.gz",
+      "file_sha256": "45b8b900013759474dec445fd4edfdb5c376f5face966a4ccb25fed5ca195251",
+      "rows": 864300,
+      "text_sha256": "c61cc3fc7ed298c3a5b91d14aa064a04f02cf4deca7f5f576c2e33d6f97bda14"
+    },
+    {
+      "bytes": 19207,
+      "file": "exact.csv",
+      "file_sha256": "70b5a8f608b4b5a63489113022c753fa7a4a3093ca145ca562fbdc5d60f96215",
+      "rows": 44,
+      "text_sha256": "70b5a8f608b4b5a63489113022c753fa7a4a3093ca145ca562fbdc5d60f96215"
+    },
+    {
+      "bytes": 5953,
+      "file": "models.csv",
+      "file_sha256": "fc062126fd6e4f328e9a366f733e9568e73cf95d72ee4ad36bb005f7e28ad7a4",
+      "rows": 40,
+      "text_sha256": "fc062126fd6e4f328e9a366f733e9568e73cf95d72ee4ad36bb005f7e28ad7a4"
+    },
+    {
+      "bytes": 140382,
+      "file": "markets.csv",
+      "file_sha256": "bf007cb034408ab241c159a858dab78dc3159ce469c2547e69d365e8c91f4dc5",
+      "rows": 840,
+      "text_sha256": "bf007cb034408ab241c159a858dab78dc3159ce469c2547e69d365e8c91f4dc5"
+    },
+    {
+      "bytes": 5767,
+      "file": "validation.csv",
+      "file_sha256": "c26fb01f52cfe58876e6c71309d19ac34dad2bb2f864fc01e66416c73c6943d5",
+      "rows": 44,
+      "text_sha256": "c26fb01f52cfe58876e6c71309d19ac34dad2bb2f864fc01e66416c73c6943d5"
+    }
+  ],
+  "reason": null,
+  "schema": "stage3_test_run",
+  "seeds": {
+    "families": {
+      "stage3_random_quotes": [
+        80000000,
+        80010000,
+        80020000,
+        80030000,
+        80040000,
+        80050000,
+        80060000,
+        80070000,
+        80080000,
+        80090000
+      ],
+      "stage3_sampled_action_noise": [
+        81000000,
+        81010000,
+        81020000,
+        81030000,
+        81040000,
+        81050000,
+        81060000,
+        81070000,
+        81080000,
+        81090000
+      ],
+      "stage3_test": [
+        60000000,
+        60010000,
+        60020000,
+        60030000,
+        60040000,
+        60050000,
+        60060000,
+        60070000,
+        60080000,
+        60090000
+      ]
+    },
+    "market_rule": "a market with the seed s uses the generator seeds s to s + 3",
+    "markets": 10,
+    "step": 10000
+  },
+  "source": {
+    "clean": true,
+    "dirty": [],
+    "files": {
+      "configs/seed_registry.json": {
+        "bytes": 23971,
+        "lf_sha256": "c26f0250e647d80c195a1c0b67a5be1a3c20235eb8cb0ee68b1ac1882c1945ab",
+        "raw_sha256": "c26f0250e647d80c195a1c0b67a5be1a3c20235eb8cb0ee68b1ac1882c1945ab"
+      },
+      "configs/stage3_calibration.json": {
+        "bytes": 16097,
+        "lf_sha256": "d4e483328db2c977e6aa39b87ba3990ed253817614796c3e31ff2242c3f534a2",
+        "raw_sha256": "d4e483328db2c977e6aa39b87ba3990ed253817614796c3e31ff2242c3f534a2"
+      },
+      "results/raw/stage3-gate/receipt_1f6ff4e.json": {
+        "bytes": 29186,
+        "lf_sha256": "5a89b36c6b844a14689965ebde709c62f38f56159fb33abcad45daed7ad31b6c",
+        "raw_sha256": "5a89b36c6b844a14689965ebde709c62f38f56159fb33abcad45daed7ad31b6c"
+      },
+      "scripts/check_env.py": {
+        "bytes": 9323,
+        "lf_sha256": "e854af190ade162f6831da8146c2d3162a8c21cdb91842f3a6c5f941df9c7d48",
+        "raw_sha256": "c8f8b71fa82f2e49f93eea1d2b67af311033fe07ba1b753139480f8d2dfd7374"
+      },
+      "scripts/dp_reference.py": {
+        "bytes": 90920,
+        "lf_sha256": "fa76c86133db5a92bd2947660198a595ae599eac06bac004b09d02c709c6ec0c",
+        "raw_sha256": "fa76c86133db5a92bd2947660198a595ae599eac06bac004b09d02c709c6ec0c"
+      },
+      "scripts/eval_dev.py": {
+        "bytes": 75854,
+        "lf_sha256": "6a7ee7694eccdacd1958b368804f8304eccf6a846ad630cb58bfcd131058e028",
+        "raw_sha256": "6a7ee7694eccdacd1958b368804f8304eccf6a846ad630cb58bfcd131058e028"
+      },
+      "scripts/eval_test.py": {
+        "bytes": 92048,
+        "lf_sha256": "0d8aa50edcfe6e3b312efc56379a221567ee36f8b555350bfacd04c968bf0f89",
+        "raw_sha256": "0d8aa50edcfe6e3b312efc56379a221567ee36f8b555350bfacd04c968bf0f89"
+      },
+      "scripts/ppo_pilot.py": {
+        "bytes": 10901,
+        "lf_sha256": "0663347665ea53eebbc4bf014826d531237394a5ba58921a9ee7eb4e03f681e3",
+        "raw_sha256": "2ab22305f6051c745c3284179c1b3ea071fa1834d1dff5235799183aea7d26fb"
+      },
+      "scripts/ppo_train.py": {
+        "bytes": 45149,
+        "lf_sha256": "d472be8e1f0245a7cc6270acd61f7d0c5818946ae7dfcf715589669a6f3b17cb",
+        "raw_sha256": "02dfc7e379704a1d996fd4b40b7eb28368d41f8139eb286963edcf2990b86a62"
+      },
+      "scripts/reproduce_cj.py": {
+        "bytes": 16136,
+        "lf_sha256": "d09077e40fbbed98417b38a35ac6613025ff683d577f7ecbabb65e67e302397d",
+        "raw_sha256": "40d44eec02dabf27b3d54bdd6d8ee094d0ab6f9c70ae7d36992c0ba93acd2546"
+      },
+      "scripts/train_arms.py": {
+        "bytes": 90749,
+        "lf_sha256": "a81042f149c82dc4ec9479a7e07748df48ecaa1f332c9638b8743989d3e0a969",
+        "raw_sha256": "a81042f149c82dc4ec9479a7e07748df48ecaa1f332c9638b8743989d3e0a969"
+      },
+      "src/action_maps.py": {
+        "bytes": 81722,
+        "lf_sha256": "a0e4aaa85f6379707c51553b116f6e2f58ede8b22ad73999b552f139e5dc1917",
+        "raw_sha256": "a0e4aaa85f6379707c51553b116f6e2f58ede8b22ad73999b552f139e5dc1917"
+      },
+      "src/arm_factory.py": {
+        "bytes": 81673,
+        "lf_sha256": "33f166b47de71a1e0c43247e19f46ba5cf72f11bb5061758b61e3faf88686292",
+        "raw_sha256": "33f166b47de71a1e0c43247e19f46ba5cf72f11bb5061758b61e3faf88686292"
+      },
+      "src/calibration.py": {
+        "bytes": 150106,
+        "lf_sha256": "65c41e63cc7247e930853b2aa0d2457a2b183dc7d9a4df80ced593847456d5c3",
+        "raw_sha256": "65c41e63cc7247e930853b2aa0d2457a2b183dc7d9a4df80ced593847456d5c3"
+      },
+      "src/numerical_guards.py": {
+        "bytes": 107135,
+        "lf_sha256": "3dfd3dbd12b0e6be4f4a7ca67ee518f552f876c8583da0dca12d19668f3adddd",
+        "raw_sha256": "3dfd3dbd12b0e6be4f4a7ca67ee518f552f876c8583da0dca12d19668f3adddd"
+      },
+      "src/run_ledger.py": {
+        "bytes": 302510,
+        "lf_sha256": "e6409402de775abb9fdb20f6d0cf64d588f248bce873418e0f8bfab4cb8a10b4",
+        "raw_sha256": "e6409402de775abb9fdb20f6d0cf64d588f248bce873418e0f8bfab4cb8a10b4"
+      },
+      "src/seed_registry.py": {
+        "bytes": 17989,
+        "lf_sha256": "86ab7e600a7ddc2e4236b10fc1650eb21c2b3ea1abf2f8658bd61dc746e9071b",
+        "raw_sha256": "86ab7e600a7ddc2e4236b10fc1650eb21c2b3ea1abf2f8658bd61dc746e9071b"
+      },
+      "src/symmetric_policy.py": {
+        "bytes": 147403,
+        "lf_sha256": "c4b9b17fd9ca7aa88d40aaa1128e9e4e9b716ba8668dbebce3d533a51bdc20fc",
+        "raw_sha256": "c4b9b17fd9ca7aa88d40aaa1128e9e4e9b716ba8668dbebce3d533a51bdc20fc"
+      },
+      "src/train_worker.py": {
+        "bytes": 57990,
+        "lf_sha256": "f49e7c828f454a78f588e6b013744d5965aacfd2fc1e6f648631c6b08c434833",
+        "raw_sha256": "f49e7c828f454a78f588e6b013744d5965aacfd2fc1e6f648631c6b08c434833"
+      }
+    },
+    "head_commit": "41359098430a38c76eeb4638a8aafe6fcc8e5124",
+    "mbt_gym_clean": true,
+    "mbt_gym_commit": "1e1aa38ca35c4fa472777e3574f9c907f89bb5b0"
+  },
+  "started_utc": "2026-12-16T00:44:18Z",
+  "status": "passed",
+  "test_id": "t01",
+  "timing_seconds": {
+    "baseline_play": 1.589,
+    "deterministic_play": 14.352,
+    "dp_and_baselines_exact": 7.196,
+    "models_exact": 22.305,
+    "sampled_play": 208.995,
+    "total": 269.6,
+    "writing": 14.763
+  },
+  "version": 1,
+  "versions": {
+    "gym": "0.26.2",
+    "numpy": "1.23.5",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "python": "3.10.22",
+    "runtime_fingerprint": {
+      "gym": "0.26.2",
+      "machine": "AMD64",
+      "numpy": "1.23.5",
+      "processor": "Intel64 Family 6 Model 198 Stepping 2, GenuineIntel",
+      "python": "3.10.22",
+      "release": "10",
+      "scipy": "1.15.3",
+      "stable_baselines3": "1.6.2",
+      "system": "Windows",
+      "thread_variables": {
+        "MKL_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1"
+      },
+      "torch": "2.14.1+cpu",
+      "torch_interop_threads": 24,
+      "torch_threads": 1,
+      "version": "10.0.26300"
+    },
+    "scipy": "1.15.3",
+    "stable_baselines3": "1.6.2",
+    "torch": "2.14.1+cpu"
+  }
+}
